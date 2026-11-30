@@ -257,11 +257,7 @@ Markdown:MARKDOWN_FILE
         Markdown:](']')
     Markdown::(':')
     WHITE_SPACE(' ')
-    Markdown:<('<')
-    Markdown:TEXT('bar')
-    Markdown:EOL('\n')
-    Markdown:TEXT('baz')
-    Markdown:>('>')
+    Markdown:HTML_TAG('<bar\nbaz>')
   Markdown:EOL('\n')
   Markdown:EOL('\n')
   Markdown:PARAGRAPH

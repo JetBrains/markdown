@@ -349,4 +349,19 @@ class GfmTest: SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescriptor(
         markdown = "[document]: <./docs/path with spaces>\n\n[link][document]",
         html = "<p><a href=\"./docs/path%20with%20spaces\">link</a></p>"
     )
+
+    // IJPL-94560
+    @Test
+    fun testHtmlTagWithAttributesOnSeparateLines() {
+        for (tag in listOf(
+            "<img alt=\"Choose network storage subtype.\" \nwidth=\"1000\" \nsrc=\"Images/a.png\" \ntitle=\"Select.\"/>",
+            "<img\n  src=\"a.png\"\n  alt=\"a\"\n/>"
+        )) {
+            doTest(markdown = tag, html = "<p>$tag</p>")
+        }
+        doTest(
+            markdown = "- <img src=\"a.png\"\n  alt=\"a\"/>",
+            html = "<ul>\n<li><img src=\"a.png\"\n  alt=\"a\"/></li>\n</ul>"
+        )
+    }
 }
