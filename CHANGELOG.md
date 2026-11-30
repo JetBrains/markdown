@@ -14,6 +14,7 @@
 - Parse `[foo]: <bar>(baz)` as a paragraph, since a link title must be separated from its destination by whitespace
 - Allow nested parentheses in the destination of a link reference definition, such as `[x]: /u(a(b))`, and reject a destination with an unclosed parenthesis
 - Escape `<`, `>`, `&` and `"` in the HTML of math expressions, so that `$a <b$` keeps its text (IJPL-184013)
+- Keep the extra indent of a GFM table separator line out of the `TABLE_SEPARATOR` token, as for the other rows (IJPL-61)
 
 ## [0.7.18]
 

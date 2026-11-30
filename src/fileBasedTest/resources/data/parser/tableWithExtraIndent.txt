@@ -1,0 +1,169 @@
+Markdown:MARKDOWN_FILE
+  Markdown:TABLE
+    Markdown:HEADER
+      WHITE_SPACE(' ')
+      Markdown:TABLE_SEPARATOR('|')
+      Markdown:CELL
+        WHITE_SPACE(' ')
+        Markdown:TEXT('top')
+        WHITE_SPACE(' ')
+      Markdown:TABLE_SEPARATOR('|')
+      Markdown:CELL
+        WHITE_SPACE(' ')
+        Markdown:TEXT('one')
+        WHITE_SPACE(' ')
+      Markdown:TABLE_SEPARATOR('|')
+    Markdown:EOL('\n')
+    WHITE_SPACE(' ')
+    Markdown:TABLE_SEPARATOR('| --- | --- |')
+    Markdown:EOL('\n')
+    WHITE_SPACE(' ')
+    Markdown:ROW
+      Markdown:TABLE_SEPARATOR('|')
+      Markdown:CELL
+        WHITE_SPACE(' ')
+        Markdown:TEXT('a')
+        WHITE_SPACE('   ')
+      Markdown:TABLE_SEPARATOR('|')
+      Markdown:CELL
+        WHITE_SPACE(' ')
+        Markdown:TEXT('b')
+        WHITE_SPACE('   ')
+      Markdown:TABLE_SEPARATOR('|')
+  Markdown:EOL('\n')
+  Markdown:EOL('\n')
+  Markdown:TABLE
+    Markdown:HEADER
+      WHITE_SPACE('   ')
+      Markdown:TABLE_SEPARATOR('|')
+      Markdown:CELL
+        WHITE_SPACE(' ')
+        Markdown:TEXT('top')
+        WHITE_SPACE(' ')
+      Markdown:TABLE_SEPARATOR('|')
+      Markdown:CELL
+        WHITE_SPACE(' ')
+        Markdown:TEXT('three')
+        WHITE_SPACE(' ')
+      Markdown:TABLE_SEPARATOR('|')
+    Markdown:EOL('\n')
+    WHITE_SPACE('   ')
+    Markdown:TABLE_SEPARATOR('| --- | ----- |')
+    Markdown:EOL('\n')
+    WHITE_SPACE('   ')
+    Markdown:ROW
+      Markdown:TABLE_SEPARATOR('|')
+      Markdown:CELL
+        WHITE_SPACE(' ')
+        Markdown:TEXT('a')
+        WHITE_SPACE('   ')
+      Markdown:TABLE_SEPARATOR('|')
+      Markdown:CELL
+        WHITE_SPACE(' ')
+        Markdown:TEXT('b')
+        WHITE_SPACE('     ')
+      Markdown:TABLE_SEPARATOR('|')
+  Markdown:EOL('\n')
+  Markdown:EOL('\n')
+  Markdown:TABLE
+    Markdown:HEADER
+      Markdown:CELL
+        WHITE_SPACE('  ')
+        Markdown:TEXT('no')
+        WHITE_SPACE(' ')
+      Markdown:TABLE_SEPARATOR('|')
+      Markdown:CELL
+        WHITE_SPACE(' ')
+        Markdown:TEXT('pipe')
+    Markdown:EOL('\n')
+    WHITE_SPACE('  ')
+    Markdown:TABLE_SEPARATOR('-- | --')
+    Markdown:EOL('\n')
+    Markdown:ROW
+      Markdown:CELL
+        WHITE_SPACE('  ')
+        Markdown:TEXT('a')
+        WHITE_SPACE('  ')
+      Markdown:TABLE_SEPARATOR('|')
+      Markdown:CELL
+        WHITE_SPACE(' ')
+        Markdown:TEXT('b')
+  Markdown:EOL('\n')
+  Markdown:EOL('\n')
+  Markdown:UNORDERED_LIST
+    Markdown:LIST_ITEM
+      Markdown:LIST_BULLET('- ')
+      Markdown:PARAGRAPH
+        Markdown:TEXT('item')
+      Markdown:EOL('\n')
+      Markdown:EOL('\n')
+      WHITE_SPACE('  ')
+      Markdown:TABLE
+        Markdown:HEADER
+          WHITE_SPACE(' ')
+          Markdown:TABLE_SEPARATOR('|')
+          Markdown:CELL
+            WHITE_SPACE(' ')
+            Markdown:TEXT('list')
+            WHITE_SPACE(' ')
+          Markdown:TABLE_SEPARATOR('|')
+          Markdown:CELL
+            WHITE_SPACE(' ')
+            Markdown:TEXT('extra')
+            WHITE_SPACE(' ')
+          Markdown:TABLE_SEPARATOR('|')
+        Markdown:EOL('\n')
+        WHITE_SPACE('   ')
+        Markdown:TABLE_SEPARATOR('| ---- | ----- |')
+        Markdown:EOL('\n')
+        WHITE_SPACE('   ')
+        Markdown:ROW
+          Markdown:TABLE_SEPARATOR('|')
+          Markdown:CELL
+            WHITE_SPACE(' ')
+            Markdown:TEXT('a')
+            WHITE_SPACE('    ')
+          Markdown:TABLE_SEPARATOR('|')
+          Markdown:CELL
+            WHITE_SPACE(' ')
+            Markdown:TEXT('b')
+            WHITE_SPACE('     ')
+          Markdown:TABLE_SEPARATOR('|')
+  Markdown:EOL('\n')
+  Markdown:EOL('\n')
+  Markdown:BLOCK_QUOTE
+    Markdown:BLOCK_QUOTE('> ')
+    Markdown:TABLE
+      Markdown:HEADER
+        WHITE_SPACE(' ')
+        Markdown:TABLE_SEPARATOR('|')
+        Markdown:CELL
+          WHITE_SPACE(' ')
+          Markdown:TEXT('quote')
+          WHITE_SPACE(' ')
+        Markdown:TABLE_SEPARATOR('|')
+        Markdown:CELL
+          WHITE_SPACE(' ')
+          Markdown:TEXT('extra')
+          WHITE_SPACE(' ')
+        Markdown:TABLE_SEPARATOR('|')
+      Markdown:EOL('\n')
+      Markdown:BLOCK_QUOTE('> ')
+      WHITE_SPACE(' ')
+      Markdown:TABLE_SEPARATOR('| ----- | ----- |')
+      Markdown:EOL('\n')
+      Markdown:BLOCK_QUOTE('> ')
+      WHITE_SPACE(' ')
+      Markdown:ROW
+        Markdown:TABLE_SEPARATOR('|')
+        Markdown:CELL
+          WHITE_SPACE(' ')
+          Markdown:TEXT('a')
+          WHITE_SPACE('     ')
+        Markdown:TABLE_SEPARATOR('|')
+        Markdown:CELL
+          WHITE_SPACE(' ')
+          Markdown:TEXT('b')
+          WHITE_SPACE('     ')
+        Markdown:TABLE_SEPARATOR('|')
+  Markdown:EOL('\n')

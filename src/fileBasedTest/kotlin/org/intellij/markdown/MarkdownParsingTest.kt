@@ -414,6 +414,11 @@ Markdown:MARKDOWN_FILE
     }
 
     @Test
+    fun testTableWithExtraIndent() {
+        defaultTest(GFMFlavourDescriptor())
+    }
+
+    @Test
     fun testTableInsideBlockQuoteInListItem() {
         defaultTest(GFMFlavourDescriptor())
     }
