@@ -3906,7 +3906,6 @@ class GfmSpecTest : SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescri
     )
 
     @Test
-    @Ignore
     fun testRawHTMLExample634() = doTest(
             markdown = "<a  /><b2\ndata=\"foo\" >\n",
             html = "<p><a  /><b2\ndata=\"foo\" ></p>\n"

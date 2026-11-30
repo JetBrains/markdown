@@ -3771,7 +3771,6 @@ class CommonMarkSpecTest : SpecTest(org.intellij.markdown.flavours.commonmark.Co
     )
 
     @Test
-    @Ignore
     fun testRawHTMLExample614() = doTest(
             markdown = "<a  /><b2\ndata=\"foo\" >\n",
             html = "<p><a  /><b2\ndata=\"foo\" ></p>\n"
