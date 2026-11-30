@@ -34,7 +34,9 @@ class GitHubTableMarkerBlock(pos: LookaheadText.Position,
         }
         // That means it's table header separator line
         if (currentLine == 1) {
-            val separatorStart = pos.offset + 1 + lineConstraints.getCharsEaten(pos.currentLine)
+            val line = lineConstraints.eatItselfFromString(pos.currentLine)
+            val separatorStart = pos.offset + 1 + lineConstraints.getCharsEaten(pos.currentLine) +
+                                 GitHubTableMarkerProvider.passWhiteSpaces(line, 0)
             productionHolder.addProduction(listOf(SequentialParser.Node(separatorStart..pos.nextLineOrEofOffset,
                     GFMTokenTypes.TABLE_SEPARATOR)))
             return MarkerBlock.ProcessingResult.CANCEL
