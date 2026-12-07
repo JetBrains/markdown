@@ -1,4 +1,3 @@
-<!--suppress MarkdownUnresolvedLinkLabel -->
 # IntelliJ Markdown Changelog
 
 ## [Unreleased]
