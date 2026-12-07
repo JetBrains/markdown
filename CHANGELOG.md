@@ -16,6 +16,7 @@
 - Escape `<`, `>`, `&` and `"` in the HTML of math expressions, so that `$a <b$` keeps its text (IJPL-184013)
 - Keep the extra indent of a GFM table separator line out of the `TABLE_SEPARATOR` token, as for the other rows (IJPL-61)
 - Parse multiline HTML (IJPL-94560)
+- Check for cancellation once per 1024 comparisons
 
 ## [0.7.18]
 
