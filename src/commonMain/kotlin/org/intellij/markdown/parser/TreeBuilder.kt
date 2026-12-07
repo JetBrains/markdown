@@ -74,8 +74,9 @@ abstract class TreeBuilder(
                 events.add(MyEvent(endTokenId, index, result))
             }
         }
+        var comparisons = 0
         events.sortWith { a, b ->
-            cancellationToken.checkCancelled()
+            if ((++comparisons and 1023) == 0) cancellationToken.checkCancelled()
             a.compareTo(b)
         }
         return events
