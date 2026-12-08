@@ -16,6 +16,7 @@
 - Keep the extra indent of a GFM table separator line out of the `TABLE_SEPARATOR` token, as for the other rows (IJPL-61)
 - Parse multiline HTML (IJPL-94560)
 - Check for cancellation once per 1024 comparisons
+- Render email autolinks such as `<foo@bar.example.com>` as `mailto:` links (IJPL-99067)
 
 ## [0.7.18]
 

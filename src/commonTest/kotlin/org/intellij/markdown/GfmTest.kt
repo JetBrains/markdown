@@ -315,6 +315,19 @@ class GfmTest: SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescriptor(
         )
     }
 
+    // IJPL-99067: an email autolink may start with a character that otherwise opens an inline element
+    @Test
+    fun testEmailAutolinkStartingWithInlineDelimiter() {
+        for (flavour in listOf(CommonMarkFlavourDescriptor(), org.intellij.markdown.flavours.gfm.GFMFlavourDescriptor(), SFMFlavourDescriptor())) {
+            for (email in listOf("*foo@bar.com", "_foo@bar.com", "`foo@bar.com", "~foo@bar.com", "a_b*c@bar.com")) {
+                object : SpecTest(flavour) {}.doTest(
+                    markdown = "<$email>",
+                    html = "<p><a href=\"mailto:${email.replace("`", "%60")}\">$email</a></p>"
+                )
+            }
+        }
+    }
+
     // A restarted lexer must not remember a code span opener from the previous input
     @Test
     fun testLexerResetClearsCodeSpanTracking() {

@@ -3764,14 +3764,12 @@ class GfmSpecTest : SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescri
     )
 
     @Test
-    @Ignore
     fun testAutolinksExample612() = doTest(
             markdown = "<foo@bar.example.com>\n",
             html = "<p><a href=\"mailto:foo@bar.example.com\">foo@bar.example.com</a></p>\n"
     )
 
     @Test
-    @Ignore
     fun testAutolinksExample613() = doTest(
             markdown = "<foo+special@Bar.baz-bar0.com>\n",
             html = "<p><a href=\"mailto:foo+special@Bar.baz-bar0.com\">foo+special@Bar.baz-bar0.com</a></p>\n"

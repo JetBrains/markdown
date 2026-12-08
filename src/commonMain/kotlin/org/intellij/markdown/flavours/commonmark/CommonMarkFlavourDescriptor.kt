@@ -37,7 +37,7 @@ open class CommonMarkFlavourDescriptor(protected val useSafeLinks: Boolean = tru
 
     override val sequentialParserManager = object : SequentialParserManager() {
         override fun getParserSequence(): List<SequentialParser> {
-            return listOf(AutolinkParser(listOf(MarkdownTokenTypes.AUTOLINK)),
+            return listOf(AutolinkParser(listOf(MarkdownTokenTypes.AUTOLINK, MarkdownTokenTypes.EMAIL_AUTOLINK)),
                     BacktickParser(),
                     ImageParser(),
                     InlineLinkParser(),
@@ -98,6 +98,8 @@ open class CommonMarkFlavourDescriptor(protected val useSafeLinks: Boolean = tru
                         processEscapes = false
                     )
                     val linkDestination = LinkMap.normalizeDestination(linkText, false).let {
+                        if (node.findChildOfType(MarkdownTokenTypes.EMAIL_AUTOLINK) != null) "mailto:$it" else it
+                    }.let {
                         if (useSafeLinks) makeXssSafeDestination(it) else it
                     }
                     visitor.consumeTagOpen(node, "a", "href=\"$linkDestination\"")
