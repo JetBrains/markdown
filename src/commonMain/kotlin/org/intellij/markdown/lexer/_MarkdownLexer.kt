@@ -89,8 +89,8 @@ class _MarkdownLexer : GeneratedLexer {
         stateStack.push(yystate())
         parseDelimited.exitChar = last
         parseDelimited.returnType = contentsType
-        //    parseDelimited.inlinesAllowed = allowInlines;
-        parseDelimited.inlinesAllowed = true
+        parseDelimited.inlinesAllowed = allowInlines
+        //    parseDelimited.inlinesAllowed = true;
         yybegin(PARSE_DELIMITED)
         yypushback(yylength() - 1)
         return getDelimiterTokenType(first)
@@ -139,10 +139,6 @@ class _MarkdownLexer : GeneratedLexer {
     }
 
     private fun trackCodeSpan(openerLength: Int, closerLength: Int) {
-        // AutolinkParser consumes autolink contents before BacktickParser runs
-        if (yystate() == PARSE_DELIMITED && parseDelimited.returnType == MarkdownTokenTypes.AUTOLINK) {
-            return
-        }
         if (codeSpanOpenerLength == 0) {
             codeSpanOpenerLength = openerLength
             codeSpanSplitCloser = -1

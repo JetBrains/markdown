@@ -3702,14 +3702,12 @@ class CommonMarkSpecTest : SpecTest(org.intellij.markdown.flavours.commonmark.Co
     )
 
     @Test
-    @Ignore
     fun testAutolinksExample603() = doTest(
             markdown = "<foo@bar.example.com>\n",
             html = "<p><a href=\"mailto:foo@bar.example.com\">foo@bar.example.com</a></p>\n"
     )
 
     @Test
-    @Ignore
     fun testAutolinksExample604() = doTest(
             markdown = "<foo+special@Bar.baz-bar0.com>\n",
             html = "<p><a href=\"mailto:foo+special@Bar.baz-bar0.com\">foo+special@Bar.baz-bar0.com</a></p>\n"

@@ -82,8 +82,8 @@ import org.intellij.markdown.lexer.GeneratedLexer;
 
     parseDelimited.exitChar = last;
     parseDelimited.returnType = contentsType;
-//    parseDelimited.inlinesAllowed = allowInlines;
-    parseDelimited.inlinesAllowed = true;
+    parseDelimited.inlinesAllowed = allowInlines;
+//    parseDelimited.inlinesAllowed = true;
 
     yybegin(PARSE_DELIMITED);
 
@@ -140,10 +140,6 @@ import org.intellij.markdown.lexer.GeneratedLexer;
   }
 
   private void trackCodeSpan(int openerLength, int closerLength) {
-    // AutolinkParser consumes autolink contents before BacktickParser runs
-    if (yystate() == PARSE_DELIMITED && parseDelimited.returnType == MarkdownTokenTypes.AUTOLINK) {
-      return;
-    }
     if (codeSpanOpenerLength == 0) {
       codeSpanOpenerLength = openerLength;
       codeSpanSplitCloser = -1;

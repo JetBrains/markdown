@@ -97,8 +97,8 @@ class _SFMLexer : GeneratedLexer {
         stateStack.push(yystate())
         parseDelimited.exitChar = last
         parseDelimited.returnType = contentsType
-        //    parseDelimited.inlinesAllowed = allowInlines;
-        parseDelimited.inlinesAllowed = true
+        parseDelimited.inlinesAllowed = allowInlines
+        //    parseDelimited.inlinesAllowed = true;
         yybegin(PARSE_DELIMITED)
         yypushback(yylength() - 1)
         return getDelimiterTokenType(first)
