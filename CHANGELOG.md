@@ -20,6 +20,7 @@
 - Render email autolinks such as `<foo@bar.example.com>` as `mailto:` links (IJPL-99067)
 - Parse `[link](/url (a(b))` as text, since a link title in parentheses may contain `(` only if it is backslash-escaped; the same goes for images and link reference definitions
 - Parse a link whose `<...>` destination contains a line ending as text, as in `[link](<foo` followed by `bar>)` on the next line
+- Case fold link labels like commonmark.js, so that `[ẞ]` matches the definition `[SS]: /url`
 
 ## [0.7.18]
 

@@ -3301,7 +3301,6 @@ class CommonMarkSpecTest : SpecTest(org.intellij.markdown.flavours.commonmark.Co
     )
 
     @Test
-    @Ignore
     fun testLinksExample539() = doTest(
             markdown = "[ẞ]\n\n[SS]: /url\n",
             html = "<p><a href=\"/url\">ẞ</a></p>\n"
