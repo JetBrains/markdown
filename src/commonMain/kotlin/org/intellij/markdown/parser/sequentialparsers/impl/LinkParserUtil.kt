@@ -48,9 +48,11 @@ class LinkParserUtil {
             result
         }
 
-        // For a closing token type, the first position of such a token from each position on, or -1.
+        // For a token type that closes a `<...>` destination or a title, or that may not appear in a title,
+        // the first position of such a token from each position on, or -1.
         private val nextOfType = listOf(
             MarkdownTokenTypes.GT,
+            MarkdownTokenTypes.LPAREN,
             MarkdownTokenTypes.RPAREN,
             MarkdownTokenTypes.SINGLE_QUOTE,
             MarkdownTokenTypes.DOUBLE_QUOTE,
@@ -93,7 +95,7 @@ class LinkParserUtil {
 
         internal fun destinationEnd(iterator: TokensCache.Iterator) = find(iterator, destinationEnd)
 
-        /** The first token of [type] after [iterator]; [type] closes a `<...>` destination or a title. */
+        /** The first token of [type] after [iterator]; [type] closes a `<...>` destination or a title, or is `(`. */
         internal fun nextAfter(iterator: TokensCache.Iterator, type: IElementType) =
             find(iterator, nextOfType.getValue(type).value, offset = 1)
     }
@@ -250,11 +252,21 @@ class LinkParserUtil {
                 else -> return null
             }
 
+            // A title in parentheses may contain `(` only if it is escaped, and an escaped one is lexed as text.
             if (scanIndex != null) {
                 it = scanIndex.nextAfter(it, closingType) ?: return null
+                if (closingType == MarkdownTokenTypes.RPAREN) {
+                    val nestedOpening = scanIndex.nextAfter(iterator, MarkdownTokenTypes.LPAREN)
+                    if (nestedOpening != null && nestedOpening.index < it.index) {
+                        return null
+                    }
+                }
             } else {
                 it = it.advance()
                 while (it.type != null && it.type != closingType) {
+                    if (closingType == MarkdownTokenTypes.RPAREN && it.type == MarkdownTokenTypes.LPAREN) {
+                        return null
+                    }
                     it = it.advance()
                 }
             }

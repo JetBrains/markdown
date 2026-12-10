@@ -166,6 +166,9 @@ class LinkReferenceDefinitionProvider : MarkerBlockProvider<MarkerProcessor.Stat
                 val c = text[offset]
                 if (c == endDelim)
                     return IntRange(start, offset)
+                // A title in parentheses may contain `(` only if it is escaped
+                if (c == '(' && endDelim == ')')
+                    return null
                 if (c == '\n') {
                     if (isBlank)
                         return null

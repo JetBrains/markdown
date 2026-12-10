@@ -17,6 +17,7 @@
 - Parse multiline HTML (IJPL-94560)
 - Check for cancellation once per 1024 comparisons
 - Render email autolinks such as `<foo@bar.example.com>` as `mailto:` links (IJPL-99067)
+- Parse `[link](/url (a(b))` as text, since a link title in parentheses may contain `(` only if it is backslash-escaped; the same goes for images and link reference definitions
 
 ## [0.7.18]
 
