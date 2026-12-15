@@ -104,10 +104,28 @@ open class EqualDelimiterTrimmingInlineTagProvider(val tagName: String, val deli
 class CodeSpanGeneratingProvider: GeneratingProvider {
     override fun processNode(visitor: HtmlGenerator.HtmlGeneratingVisitor, text: String, node: ASTNode) {
         val nodes = node.children.subList(1, node.children.size - 1)
-        val output = nodes.joinToString(separator = "") { HtmlGenerator.leafText(text, it, false) }.trim()
+        // Backslash escapes do not work in code spans, so the backslash of a closing `\`` belongs to the content
+        val closingBackslash = if (node.children.last().type == MarkdownTokenTypes.ESCAPED_BACKTICKS) "\\" else ""
+        val content = nodes.joinToString(separator = "") { HtmlGenerator.leafText(text, it, false) } + closingBackslash
+        val output = content.replace(NEW_LINE_REGEX, " ").trimForCodeSpan()
+        // An opening `\`` starts with an escaped, literal backtick that is not part of the code span
+        if (node.children.first().type == MarkdownTokenTypes.ESCAPED_BACKTICKS) {
+            visitor.consumeHtml("`")
+        }
         visitor.consumeTagOpen(node, "code")
         visitor.consumeHtml(output)
         visitor.consumeTagClose("code")
+    }
+
+    private companion object {
+        val NEW_LINE_REGEX = Regex("\\r\\n?|\\n")
+
+        /**
+         * From the CommonMark spec: if the code span content both begins and ends with a space,
+         * but does not consist entirely of spaces, a single space is removed from the front and back.
+         */
+        fun String.trimForCodeSpan(): String =
+            if (isBlank()) this else removeSurrounding(" ", " ")
     }
 }
 
