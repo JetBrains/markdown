@@ -3068,7 +3068,6 @@ class GfmSpecTest : SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescri
     )
 
     @Test
-    @Ignore
     fun testLinksExample500() = doTest(
             markdown = "[link](<foo\nbar>)\n",
             html = "<p>[link](<foo\nbar>)</p>\n"
