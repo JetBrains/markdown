@@ -2671,7 +2671,6 @@ class CommonMarkSpecTest : SpecTest(org.intellij.markdown.flavours.commonmark.Co
     )
 
     @Test
-    @Ignore
     fun testEmphasisAndStrongEmphasisExample436() = doTest(
             markdown = "foo *\\**\n",
             html = "<p>foo <em>*</em></p>\n"
@@ -2690,7 +2689,6 @@ class CommonMarkSpecTest : SpecTest(org.intellij.markdown.flavours.commonmark.Co
     )
 
     @Test
-    @Ignore
     fun testEmphasisAndStrongEmphasisExample439() = doTest(
             markdown = "foo **\\***\n",
             html = "<p>foo <strong>*</strong></p>\n"
@@ -2745,7 +2743,6 @@ class CommonMarkSpecTest : SpecTest(org.intellij.markdown.flavours.commonmark.Co
     )
 
     @Test
-    @Ignore
     fun testEmphasisAndStrongEmphasisExample448() = doTest(
             markdown = "foo _\\__\n",
             html = "<p>foo <em>_</em></p>\n"
@@ -2764,7 +2761,6 @@ class CommonMarkSpecTest : SpecTest(org.intellij.markdown.flavours.commonmark.Co
     )
 
     @Test
-    @Ignore
     fun testEmphasisAndStrongEmphasisExample451() = doTest(
             markdown = "foo __\\___\n",
             html = "<p>foo <strong>_</strong></p>\n"
