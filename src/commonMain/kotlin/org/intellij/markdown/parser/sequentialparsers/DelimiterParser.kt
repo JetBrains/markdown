@@ -95,7 +95,9 @@ abstract class DelimiterParser {
      * See [right flanking delimiter run](https://spec.commonmark.org/0.30/#right-flanking-delimiter-run)
      */
     open fun isRightFlankingRun(tokens: TokensCache, leftIt: TokensCache.Iterator, rightIt: TokensCache.Iterator): Boolean {
-        return leftIt.charLookup(-1) != getType(leftIt) &&
+        // The token type tells a delimiter of the same run from a backslash-escaped character
+        val continuesPreviousRun = leftIt.charLookup(-1) == getType(leftIt) && leftIt.rawLookup(-1) == leftIt.type
+        return !continuesPreviousRun &&
             !isWhitespace(leftIt, -1) &&
             (!isPunctuation(leftIt, -1)
                 || isWhitespace(rightIt, 1)
