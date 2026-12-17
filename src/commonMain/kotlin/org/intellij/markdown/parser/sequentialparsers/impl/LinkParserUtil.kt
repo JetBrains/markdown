@@ -107,6 +107,11 @@ class LinkParserUtil {
                 return null
             }
 
+            // `<foo` and `bar>` on two lines make one HTML tag token, but they cannot be a destination in angle brackets.
+            if (it.type == MarkdownTokenTypes.HTML_TAG && it.containsLineEnding) {
+                return null
+            }
+
             val startIndex = it.index
             val withBraces = it.type == MarkdownTokenTypes.LT
             if (scanIndex != null) {

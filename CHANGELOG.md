@@ -3,6 +3,7 @@
 ## [Unreleased]
 - Decode character references above U+FFFF, such as `&#x1F600;` or `&Afr;`, to the right character instead of a truncated one, and replace `&#0;`, surrogates and out of range numeric references with U+FFFD as required by CommonMark
 - Parse an ATX heading followed by `---` or `===` as a heading, not as setext content (IJPL-94630)
+- Close emphasis, strikethrough and highlight right after an escaped delimiter character, as in `**Name\***`
 - Add `lazyContinuation` parameter to GFM flavor
 - Strike through single-tilde text such as `~abc~` or `abc~abc~` when its opening tilde is the first emphasis-like delimiter of the paragraph
 - Parse a thematic break followed by `---` or `===`, such as `----` before `--------`, as a thematic break, not as setext content
@@ -18,6 +19,7 @@
 - Check for cancellation once per 1024 comparisons
 - Render email autolinks such as `<foo@bar.example.com>` as `mailto:` links (IJPL-99067)
 - Parse `[link](/url (a(b))` as text, since a link title in parentheses may contain `(` only if it is backslash-escaped; the same goes for images and link reference definitions
+- Parse a link whose `<...>` destination contains a line ending as text, as in `[link](<foo` followed by `bar>)` on the next line
 - Render CommonMark code spans as the spec requires: keep a trailing backslash, as in `` `C:\` ``, keep the literal backtick of `` \``foo` ``, turn line endings into spaces, and strip only one space from each side when the content both begins and ends with a space
 
 ## [0.7.18]

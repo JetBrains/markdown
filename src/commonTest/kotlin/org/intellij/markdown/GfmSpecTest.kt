@@ -2715,7 +2715,6 @@ class GfmSpecTest : SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescri
     )
 
     @Test
-    @Ignore
     fun testEmphasisAndStrongEmphasisExample446() = doTest(
             markdown = "foo *\\**\n",
             html = "<p>foo <em>*</em></p>\n"
@@ -2734,7 +2733,6 @@ class GfmSpecTest : SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescri
     )
 
     @Test
-    @Ignore
     fun testEmphasisAndStrongEmphasisExample449() = doTest(
             markdown = "foo **\\***\n",
             html = "<p>foo <strong>*</strong></p>\n"
@@ -2789,7 +2787,6 @@ class GfmSpecTest : SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescri
     )
 
     @Test
-    @Ignore
     fun testEmphasisAndStrongEmphasisExample458() = doTest(
             markdown = "foo _\\__\n",
             html = "<p>foo <em>_</em></p>\n"
@@ -2808,7 +2805,6 @@ class GfmSpecTest : SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescri
     )
 
     @Test
-    @Ignore
     fun testEmphasisAndStrongEmphasisExample461() = doTest(
             markdown = "foo __\\___\n",
             html = "<p>foo <strong>_</strong></p>\n"
@@ -3068,7 +3064,6 @@ class GfmSpecTest : SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescri
     )
 
     @Test
-    @Ignore
     fun testLinksExample500() = doTest(
             markdown = "[link](<foo\nbar>)\n",
             html = "<p>[link](<foo\nbar>)</p>\n"

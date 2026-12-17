@@ -85,6 +85,9 @@ abstract class TokensCache {
                 return info(0).tokenEnd
             }
 
+        val containsLineEnding: Boolean
+            get() = (start until end).any { getRawCharAt(it).let { char -> char == '\n' || char == '\r' } }
+
         open fun advance(): Iterator {
             return Iterator(index + 1)
         }
