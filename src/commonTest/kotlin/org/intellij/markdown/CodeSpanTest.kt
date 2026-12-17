@@ -3,7 +3,10 @@ package org.intellij.markdown
 import org.intellij.markdown.flavours.commonmark.CommonMarkFlavourDescriptor
 import org.intellij.markdown.flavours.gfm.GFMFlavourDescriptor
 import org.intellij.markdown.flavours.space.SFMFlavourDescriptor
+import org.intellij.markdown.html.HtmlGenerator
+import org.intellij.markdown.parser.MarkdownParser
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 /**
  * Backslash escapes do not work in code spans, so a backslash before the closing backticks is code span content.
@@ -38,6 +41,21 @@ class CodeSpanTest {
         markdown = "\\``foo`\n",
         html = "<p>`<code>foo</code></p>\n"
     )
+
+    @Test
+    fun testSourcePositionOfCodeSpanAfterEscapedBacktick() {
+        val markdown = "\\``foo`\n"
+        for (flavour in listOf(CommonMarkFlavourDescriptor(), GFMFlavourDescriptor(), SFMFlavourDescriptor())) {
+            val tree = MarkdownParser(flavour).buildMarkdownTreeFromString(markdown)
+            val html = HtmlGenerator(markdown, tree, flavour, includeSrcPositions = true).generateHtml()
+            // The escaped backtick is rendered before <code>, so the code span's source starts after it
+            assertEquals(
+                "<body md-src-pos=\"0..8\"><p md-src-pos=\"0..7\">`<code md-src-pos=\"2..7\">foo</code></p></body>",
+                html,
+                flavour::class.simpleName
+            )
+        }
+    }
 
     @Test
     fun testCodeSpanKeepsOneSidedSpace() = doTest(
