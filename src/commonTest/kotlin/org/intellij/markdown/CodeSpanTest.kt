@@ -2,6 +2,7 @@ package org.intellij.markdown
 
 import org.intellij.markdown.flavours.commonmark.CommonMarkFlavourDescriptor
 import org.intellij.markdown.flavours.gfm.GFMFlavourDescriptor
+import org.intellij.markdown.flavours.space.SFMFlavourDescriptor
 import kotlin.test.Test
 
 /**
@@ -11,6 +12,7 @@ class CodeSpanTest {
     private fun doTest(markdown: String, html: String) {
         object : SpecTest(CommonMarkFlavourDescriptor()) {}.doTest(markdown, html)
         object : SpecTest(GFMFlavourDescriptor()) {}.doTest(markdown, html)
+        object : SpecTest(SFMFlavourDescriptor()) {}.doTest(markdown, html)
     }
 
     @Test
