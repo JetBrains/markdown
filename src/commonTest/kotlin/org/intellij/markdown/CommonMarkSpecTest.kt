@@ -845,7 +845,6 @@ class CommonMarkSpecTest : SpecTest(org.intellij.markdown.flavours.commonmark.Co
     )
 
     @Test
-    @Ignore
     fun testFencedCodeBlocksExample138() = doTest(
             markdown = "``` ```\naaa\n",
             html = "<p><code> </code>\naaa</p>\n"
@@ -2031,56 +2030,48 @@ class CommonMarkSpecTest : SpecTest(org.intellij.markdown.flavours.commonmark.Co
     )
 
     @Test
-    @Ignore
     fun testCodeSpansExample331() = doTest(
             markdown = "`  ``  `\n",
             html = "<p><code> `` </code></p>\n"
     )
 
     @Test
-    @Ignore
     fun testCodeSpansExample332() = doTest(
             markdown = "` a`\n",
             html = "<p><code> a</code></p>\n"
     )
 
     @Test
-    @Ignore
     fun testCodeSpansExample333() = doTest(
             markdown = "` b `\n",
             html = "<p><code> b </code></p>\n"
     )
 
     @Test
-    @Ignore
     fun testCodeSpansExample334() = doTest(
             markdown = "` `\n`  `\n",
             html = "<p><code> </code>\n<code>  </code></p>\n"
     )
 
     @Test
-    @Ignore
     fun testCodeSpansExample335() = doTest(
             markdown = "``\nfoo\nbar  \nbaz\n``\n",
             html = "<p><code>foo bar   baz</code></p>\n"
     )
 
     @Test
-    @Ignore
     fun testCodeSpansExample336() = doTest(
             markdown = "``\nfoo \n``\n",
             html = "<p><code>foo </code></p>\n"
     )
 
     @Test
-    @Ignore
     fun testCodeSpansExample337() = doTest(
             markdown = "`foo   bar \nbaz`\n",
             html = "<p><code>foo   bar  baz</code></p>\n"
     )
 
     @Test
-    @Ignore
     fun testCodeSpansExample338() = doTest(
             markdown = "`foo\\`bar`\n",
             html = "<p><code>foo\\</code>bar`</p>\n"
@@ -3927,14 +3918,12 @@ class CommonMarkSpecTest : SpecTest(org.intellij.markdown.flavours.commonmark.Co
     )
 
     @Test
-    @Ignore
     fun testHardLineBreaksExample640() = doTest(
             markdown = "`code  \nspan`\n",
             html = "<p><code>code   span</code></p>\n"
     )
 
     @Test
-    @Ignore
     fun testHardLineBreaksExample641() = doTest(
             markdown = "`code\\\nspan`\n",
             html = "<p><code>code\\ span</code></p>\n"
