@@ -67,7 +67,7 @@ fun EmptyStreamingMarkdownFile(
 /**
  * Creates a [StreamingMarkdownFile] whose [StreamingMarkdownFile.append] checks [cancellationToken]
  * while parsing, so an append can be aborted. This matters most when the
- * [StreamingMarkdownFile.unstableTail] is large, since the whole of it is reparsed on every append.
+ * [StreamingMarkdownFile.unstableTail] is large.
  */
 @Suppress("FunctionName")
 fun EmptyStreamingMarkdownFile(
@@ -104,12 +104,8 @@ private class StreamingMarkdownFileImpl(
         val previousLength = unstableText.length
         val (unstableTree, unstableStartOffset) = try {
             unstableText.append(chunk)
-            parser.parseStreaming(
-                MARKDOWN_FILE,
-                unstableText,
-                parseInlines = true,
-                baseOffset = stableTextLength
-            )
+            parser.tryExtendCodeFence(unstableTailBacking.singleOrNull(), unstableText, stableTextLength)
+                ?: parser.parseStreaming(MARKDOWN_FILE, unstableText, parseInlines = true, baseOffset = stableTextLength)
         } catch (e: Throwable) {
             unstableText.setLength(previousLength)
             throw e
