@@ -14,7 +14,7 @@ class LinkParserUtil {
      * parsing quadratic (IJPL-96392). Given this index, the scans look the ends up instead.
      * It must be used only with iterators over the same [rangesToGlue].
      */
-    class ScanIndex(private val tokens: TokensCache, rangesToGlue: List<IntRange>) {
+    class ScanIndex(tokens: TokensCache, rangesToGlue: List<IntRange>) {
         private val iterators = ArrayList<TokensCache.Iterator>().apply {
             var iterator: TokensCache.Iterator = tokens.RangesListIterator(rangesToGlue)
             while (iterator.type != null) {
@@ -58,17 +58,10 @@ class LinkParserUtil {
             MarkdownTokenTypes.DOUBLE_QUOTE,
         ).associateWith { lazy { nextPositions(it) } }
 
-        // The token indices, in order, of the `[` that start an inline or a full reference link, whatever their text
-        // contains, and of the first tokens of the inline links that an earlier parser took out of these ranges.
+        // The token indices, in order, of the `[` that start an inline or a full reference link, whatever their text contains.
         private val linkStarts by lazy {
             val result = ArrayList<Int>()
-            for (i in iterators.indices) {
-                val iterator = iterators[i]
-                val previous = iterators.getOrNull(i - 1)
-                if (previous != null && iterator.index > previous.index + 1
-                        && tokens.Iterator(previous.index + 1).type == MarkdownTokenTypes.LBRACKET) {
-                    result.add(previous.index + 1)
-                }
+            for (iterator in iterators) {
                 if (iterator.type == MarkdownTokenTypes.LBRACKET
                         && (InlineLinkParser.parseInlineLinkTail(iterator, this) != null
                                 || ReferenceLinkParser.parseFullReferenceLinkLabel(iterator, this) != null)) {

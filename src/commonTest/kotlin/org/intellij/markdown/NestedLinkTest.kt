@@ -36,4 +36,28 @@ class NestedLinkTest {
         markdown = "[foo ![bar](/img)][ref]\n\n[ref]: /uri\n",
         html = "<p><a href=\"/uri\">foo <img src=\"/img\" alt=\"bar\" /></a></p>\n"
     )
+
+    @Test
+    fun testFullReferenceLinkContainingCodeSpanBeforeInlineLink() = doTest(
+        markdown = "[foo `x`[bar](/uri)][ref]\n\n[ref]: /url\n",
+        html = "<p>[foo <code>x</code><a href=\"/uri\">bar</a>]<a href=\"/url\">ref</a></p>\n"
+    )
+
+    @Test
+    fun testFullReferenceLinkContainingImageBeforeInlineLink() = doTest(
+        markdown = "[foo ![i](x)[bar](/uri)][ref]\n\n[ref]: /url\n",
+        html = "<p>[foo <img src=\"x\" alt=\"i\" /><a href=\"/uri\">bar</a>]<a href=\"/url\">ref</a></p>\n"
+    )
+
+    @Test
+    fun testInlineLinkContainingCodeSpanBeforeInlineLink() = doTest(
+        markdown = "[foo `x`[bar](/uri)](/u2)\n",
+        html = "<p>[foo <code>x</code><a href=\"/uri\">bar</a>](/u2)</p>\n"
+    )
+
+    @Test
+    fun testInlineLinkContainingImageBeforeInlineLink() = doTest(
+        markdown = "[foo ![i](x)[bar](/uri)](/u2)\n",
+        html = "<p>[foo <img src=\"x\" alt=\"i\" /><a href=\"/uri\">bar</a>](/u2)</p>\n"
+    )
 }

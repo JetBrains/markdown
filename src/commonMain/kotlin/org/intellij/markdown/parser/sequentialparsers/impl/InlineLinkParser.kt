@@ -16,7 +16,12 @@ class InlineLinkParser : SequentialParser {
         val scanIndex by lazy { LinkParserUtil.ScanIndex(tokens, rangesToGlue) }
 
         while (iterator.type != null) {
-            if (iterator.type == MarkdownTokenTypes.LBRACKET && !scanIndex.containsLink(iterator)) {
+            if (iterator.type == MarkdownTokenTypes.LBRACKET) {
+                // A `[` around another link is text, so it is not passed on to the reference link parser either.
+                if (scanIndex.containsLink(iterator)) {
+                    iterator = iterator.advance()
+                    continue
+                }
                 val inlineLink = parseInlineLink(iterator, scanIndex = scanIndex)
                 if (inlineLink != null) {
                     iterator = inlineLink.iteratorPosition.advance()
