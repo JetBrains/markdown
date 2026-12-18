@@ -52,6 +52,7 @@ interface StreamingMarkdownFile: ASTNode {
      * and merging it into the unstable portion of the Markdown file. Once the append
      * operation is completed, the document represents a fully parsed and updated
      * Markdown structure ending at the current offset.
+     * If parsing is cancelled, the document is unchanged and the chunk can be retried.
      *
      * Note: This method is not thread-safe and should not be called concurrently.
      */
@@ -100,14 +101,20 @@ private class StreamingMarkdownFileImpl(
             return
         }
 
-        unstableText.append(chunk)
+        val previousLength = unstableText.length
+        val (unstableTree, unstableStartOffset) = try {
+            unstableText.append(chunk)
+            parser.parseStreaming(
+                MARKDOWN_FILE,
+                unstableText,
+                parseInlines = true,
+                baseOffset = stableTextLength
+            )
+        } catch (e: Throwable) {
+            unstableText.setLength(previousLength)
+            throw e
+        }
 
-        val (unstableTree, unstableStartOffset) = parser.parseStreaming(
-            MARKDOWN_FILE,
-            unstableText,
-            parseInlines = true,
-            baseOffset = stableTextLength
-        )
         val stableBoundary = unstableStartOffset - stableTextLength
         if (stableBoundary > 0) {
             val newStableChildren = unstableTree.children
