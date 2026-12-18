@@ -163,14 +163,36 @@ class StreamingMarkdownFileTest {
     }
 
     @Test
-    fun appendPropagatesCancellation() {
-        val file = EmptyStreamingMarkdownFile(
-            GFMFlavourDescriptor(),
-            CancellationToken { throw TestCancellationException() },
-        )
+    fun cancelledAppendLeavesFileUnchanged() {
+        val initial = "# heading\n\nparagraph"
+        val chunk = "\n\n- item\n"
+        for (nextChunk in listOf(chunk, " continued")) {
+            var cancel = false
+            val file = EmptyStreamingMarkdownFile(
+                GFMFlavourDescriptor(),
+                CancellationToken { if (cancel) throw TestCancellationException() },
+            )
+            file.append(initial)
+            val heading = file.stableChildren.first()
+            val paragraph = file.unstableTail.single()
 
-        assertFailsWith<TestCancellationException> {
-            file.append("# heading\n\nparagraph\n\n- item\n")
+            cancel = true
+            assertFailsWith<TestCancellationException> { file.append(chunk) }
+
+            assertEquals(initial.length, file.endOffset)
+            assertSame(heading, file.stableChildren.first())
+            assertSame(paragraph, file.unstableTail.single())
+
+            cancel = false
+            file.append(nextChunk)
+            val text: CharSequence = initial + nextChunk
+            val expected = MarkdownParser(GFMFlavourDescriptor(), cancellationToken = CancellationToken.NonCancellable)
+                .buildMarkdownTreeFromString(text)
+            assertEquals(expected.endOffset, file.endOffset)
+            assertEquals(
+                expected.children.map { Triple(it.type, it.startOffset, it.endOffset) },
+                file.children.map { Triple(it.type, it.startOffset, it.endOffset) }
+            )
         }
     }
 
