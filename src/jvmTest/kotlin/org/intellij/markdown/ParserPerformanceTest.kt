@@ -151,6 +151,15 @@ import kotlin.test.assertTrue
         )
     }
 
+    /** Every link candidate but the innermost one contains a link, which must be found out without scanning its text. */
+    @Test
+    fun testNestedLinksAreLinear() {
+        assertLinkCandidatesFast(
+            "[".repeat(4_000) + "a" + "](b)".repeat(4_000),
+            "[".repeat(4_000) + "a" + "][b]".repeat(4_000),
+        )
+    }
+
     /**
      * IJPL-96392: every `[...](` candidate used to scan for its destination and title up to
      * their closing tokens, so unclosed ones made inline parsing quadratic.

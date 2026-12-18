@@ -17,7 +17,12 @@ class ReferenceLinkParser : SequentialParser {
 
         while (iterator.type != null) {
             if (iterator.type == MarkdownTokenTypes.LBRACKET) {
-                val referenceLink = parseReferenceLink(iterator, scanIndex)
+                val fullReferenceLink = if (!scanIndex.containsLink(iterator)) {
+                    parseFullReferenceLink(iterator, scanIndex)
+                } else {
+                    null
+                }
+                val referenceLink = fullReferenceLink ?: parseShortReferenceLink(iterator)
                 if (referenceLink != null) {
                     iterator = referenceLink.iteratorPosition.advance()
                     result = result.withOtherParsingResult(referenceLink)
@@ -45,30 +50,37 @@ class ReferenceLinkParser : SequentialParser {
             scanIndex: LinkParserUtil.ScanIndex?
         ): LocalParsingResult? {
             val startIndex = iterator.index
-
-            // See InlineLinkParser.parseInlineLink.
-            val linkTextEnd = if (scanIndex != null) {
-                scanIndex.matchingBracket(iterator)
-            } else {
-                LinkParserUtil.parseLinkText(iterator)?.iteratorPosition
-            } ?: return null
-            var it = linkTextEnd.advance()
-
-            if (it.start != linkTextEnd.end) {
-                return null
-            }
-
-            val linkLabel = LinkParserUtil.parseLinkLabel(it)
+            val linkLabel = parseFullReferenceLinkLabel(iterator, scanIndex)
                     ?: return null
             val linkText = LinkParserUtil.parseLinkText(iterator)
                     ?: return null
 
-            it = linkLabel.iteratorPosition
+            val it = linkLabel.iteratorPosition
             return LocalParsingResult(it,
                     linkText.parsedNodes
                             + linkLabel.parsedNodes
                             + SequentialParser.Node(startIndex..it.index + 1, MarkdownElementTypes.FULL_REFERENCE_LINK),
                     linkText.rangesToProcessFurther + linkLabel.rangesToProcessFurther)
+        }
+
+        /** The label of the full reference link starting at [iterator], or `null` if there is no such link. */
+        internal fun parseFullReferenceLinkLabel(
+            iterator: TokensCache.Iterator,
+            scanIndex: LinkParserUtil.ScanIndex?
+        ): LocalParsingResult? {
+            // See InlineLinkParser.parseInlineLinkTail.
+            val linkTextEnd = if (scanIndex != null) {
+                scanIndex.matchingBracket(iterator)
+            } else {
+                LinkParserUtil.parseLinkText(iterator)?.iteratorPosition
+            } ?: return null
+            val it = linkTextEnd.advance()
+
+            if (it.start != linkTextEnd.end) {
+                return null
+            }
+
+            return LinkParserUtil.parseLinkLabel(it)
         }
 
         private fun parseShortReferenceLink(iterator: TokensCache.Iterator): LocalParsingResult? {
