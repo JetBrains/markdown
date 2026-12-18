@@ -74,20 +74,19 @@ class StreamingFenceTest {
     }
 
     private fun checkCancellation(content: String, chunk: String) {
-        var checks = 0
-        var cancel = false
+        var checksUntilCancellation = -1
         val file = EmptyStreamingMarkdownFile(GFMFlavourDescriptor(), CancellationToken {
-            if (cancel && ++checks == 3) throw Interrupted()
+            if (--checksUntilCancellation == 0) throw Interrupted()
         })
         val before = "intro\n\n~~~kt\n$content"
         file.append(before)
         val original = file.unstableTail.single()
         val first = file.stableChildren.first()
-        cancel = true
+        // Require checks during the long loop, not just at entry and when constructing the two composites.
+        checksUntilCancellation = 5
         assertFailsWith<Interrupted> { file.append(chunk) }
         assertSame(original, file.unstableTail.single())
         assertEquals(before.length, file.endOffset)
-        cancel = false
         file.append(chunk)
         val next = file.unstableTail.single()
         file.append("\nmore")
