@@ -244,7 +244,6 @@ class GfmSpecTest : SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescri
     )
 
     @Test
-    @Ignore
     fun testATXHeadingsExample40() = doTest(
             markdown = "foo\n    # bar\n",
             html = "<p>foo\n# bar</p>\n"
@@ -1169,14 +1168,12 @@ class GfmSpecTest : SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescri
     )
 
     @Test
-    @Ignore
     fun testParagraphsExample192() = doTest(
             markdown = "  aaa\n bbb\n",
             html = "<p>aaa\nbbb</p>\n"
     )
 
     @Test
-    @Ignore
     fun testParagraphsExample193() = doTest(
             markdown = "aaa\n             bbb\n                                       ccc\n",
             html = "<p>aaa\nbbb\nccc</p>\n"

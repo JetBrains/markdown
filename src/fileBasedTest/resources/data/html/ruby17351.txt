@@ -264,7 +264,7 @@ Change the default port of tomcat from 8080 to 80 (so no port number required in
 <p>Generate a self signed cert:</p>
 <p>
 root@ip-172-31-27-155:/opt/certs#
-    <code>keytool -genkey -alias tomcat -keyalg RSA -keystore /opt/certs/tomcatSSLKeystore</code>
+<code>keytool -genkey -alias tomcat -keyalg RSA -keystore /opt/certs/tomcatSSLKeystore</code>
 </p>
 <p>
 Enter keystore password: <strong>changeit</strong>
@@ -275,42 +275,42 @@ Re-enter new password: <strong>changeit</strong>
 <p>
 What is your first and last name?<br />
 
-    [Unknown]: <strong>ISS Inc.</strong>
+[Unknown]: <strong>ISS Inc.</strong>
 </p>
 <p>
 What is the name of your organizational unit?<br />
 
-    [Unknown]:  <strong>SpringBlox</strong>
+[Unknown]:  <strong>SpringBlox</strong>
 </p>
 <p>
 What is the name of your organization?<br />
 
-    [Unknown]:  <strong>PSI</strong>
+[Unknown]:  <strong>PSI</strong>
 </p>
 <p>
 What is the name of your City or Locality?<br />
 
-    [Unknown]:  <strong>Colorado Springs</strong>
+[Unknown]:  <strong>Colorado Springs</strong>
 </p>
 <p>
 What is the name of your State or Province?<br />
 
-    [Unknown]:  <strong>CO</strong>
+[Unknown]:  <strong>CO</strong>
 </p>
 <p>
 What is the two-letter country code for this unit?<br />
 
-    [Unknown]:  <strong>US</strong>
+[Unknown]:  <strong>US</strong>
 </p>
 <p>
 Is CN=ISS Inc., OU=SpringBlox, O=PSI, L=&quot;Colorado Springs&quot;, ST=CO, C=US correct?<br />
 
-    [no]: <strong>y</strong>
+[no]: <strong>y</strong>
 </p>
 <p>
 Enter key password for [tomcat]<br />
 
-    (RETURN if same as keystore password): <strong>return</strong>
+(RETURN if same as keystore password): <strong>return</strong>
 </p>
 </li>
 <li>
@@ -319,15 +319,15 @@ Enter key password for [tomcat]<br />
 <code>&lt;Connector port=&quot;8443&quot; protocol=&quot;org.apache.coyote.http11.Http11Protocol&quot;</code>
 <br />
 
-    <code>    maxThreads=&quot;150&quot; SSLEnabled=&quot;true&quot; scheme=&quot;https&quot; secure=&quot;true&quot;</code>
+<code>    maxThreads=&quot;150&quot; SSLEnabled=&quot;true&quot; scheme=&quot;https&quot; secure=&quot;true&quot;</code>
 <br />
 
-    <code>    clientAuth=&quot;false&quot; sslProtocol=&quot;TLS&quot;</code>
+<code>    clientAuth=&quot;false&quot; sslProtocol=&quot;TLS&quot;</code>
 <br />
 
-    <code>    keystoreFile=&quot;/opt/certs/tomcatSSLKeystore&quot;</code>
+<code>    keystoreFile=&quot;/opt/certs/tomcatSSLKeystore&quot;</code>
 
-    <code>    keystorePass=&quot;changeit&quot; /&gt;</code>
+<code>    keystorePass=&quot;changeit&quot; /&gt;</code>
 </p>
 </li>
 <li>

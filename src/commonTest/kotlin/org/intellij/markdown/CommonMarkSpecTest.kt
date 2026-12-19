@@ -425,7 +425,6 @@ class CommonMarkSpecTest : SpecTest(org.intellij.markdown.flavours.commonmark.Co
     )
 
     @Test
-    @Ignore
     fun testATXHeadingsExample70() = doTest(
             markdown = "foo\n    # bar\n",
             html = "<p>foo\n# bar</p>\n"
@@ -1357,14 +1356,12 @@ class CommonMarkSpecTest : SpecTest(org.intellij.markdown.flavours.commonmark.Co
     )
 
     @Test
-    @Ignore
     fun testParagraphsExample222() = doTest(
             markdown = "  aaa\n bbb\n",
             html = "<p>aaa\nbbb</p>\n"
     )
 
     @Test
-    @Ignore
     fun testParagraphsExample223() = doTest(
             markdown = "aaa\n             bbb\n                                       ccc\n",
             html = "<p>aaa\nbbb\nccc</p>\n"
