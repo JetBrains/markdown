@@ -164,36 +164,36 @@ class StreamingMarkdownFileTest {
 
     @Test
     fun cancelledAppendLeavesFileUnchanged() {
-        val initial = "# heading\n\nparagraph"
-        val chunk = "\n\n- item\n"
-        for (nextChunk in listOf(chunk, " continued")) {
-            var cancel = false
-            val file = EmptyStreamingMarkdownFile(
-                GFMFlavourDescriptor(),
-                CancellationToken { if (cancel) throw TestCancellationException() },
-            )
-            file.append(initial)
-            val heading = file.stableChildren.first()
-            val paragraph = file.unstableTail.single()
+        var cancel = false
+        val file = EmptyStreamingMarkdownFile(
+            GFMFlavourDescriptor(),
+            CancellationToken { if (cancel) throw TestCancellationException() },
+        )
+        val initial = "# heading\n\nhello"
+        val chunk = "\n---"
 
-            cancel = true
-            assertFailsWith<TestCancellationException> { file.append(chunk) }
+        file.append(initial)
+        val heading = file.stableChildren.first()
+        val paragraph = file.unstableTail.single()
 
-            assertEquals(initial.length, file.endOffset)
-            assertSame(heading, file.stableChildren.first())
-            assertSame(paragraph, file.unstableTail.single())
+        cancel = true
+        assertFailsWith<TestCancellationException> { file.append(chunk) }
 
-            cancel = false
-            file.append(nextChunk)
-            val text: CharSequence = initial + nextChunk
-            val expected = MarkdownParser(GFMFlavourDescriptor(), cancellationToken = CancellationToken.NonCancellable)
-                .buildMarkdownTreeFromString(text)
-            assertEquals(expected.endOffset, file.endOffset)
-            assertEquals(
-                expected.children.map { Triple(it.type, it.startOffset, it.endOffset) },
-                file.children.map { Triple(it.type, it.startOffset, it.endOffset) }
-            )
-        }
+        assertEquals(initial.length, file.endOffset)
+        assertSame(heading, file.stableChildren.first())
+        assertSame(paragraph, file.unstableTail.single())
+
+        cancel = false
+        file.append(chunk)
+
+        val text: CharSequence = initial + chunk
+        val expected = MarkdownParser(GFMFlavourDescriptor(), cancellationToken = CancellationToken.NonCancellable)
+            .buildMarkdownTreeFromString(text)
+        assertEquals(expected.endOffset, file.endOffset)
+        assertEquals(
+            expected.children.map { Triple(it.type, it.startOffset, it.endOffset) },
+            file.children.map { Triple(it.type, it.startOffset, it.endOffset) }
+        )
     }
 
     @Test
