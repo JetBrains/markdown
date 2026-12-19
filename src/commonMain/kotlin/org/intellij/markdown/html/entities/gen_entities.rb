@@ -23,9 +23,13 @@ EOF
 
 json = JSON.parse(File.read("entities.json"))
 entries = json.map { |key, value| [key, value['codepoints'][0]] }
+multi = json.select { |_, value| value['codepoints'].length > 1 }
+            .map { |key, value| [key, value['codepoints']] }
 chunks = entries.each_slice(256).to_a
 
 puts "    val map: Map<String, Int> = #{(0...chunks.length).map { |i| "map#{i}()" }.join(' + ')}"
+puts
+puts "    val multi: Map<String, String> = mapMulti()"
 
 chunks.each_with_index do |chunk, index|
   puts
@@ -36,6 +40,14 @@ chunks.each_with_index do |chunk, index|
   end
   puts ")"
 end
+
+puts
+puts "    private fun mapMulti(): Map<String, String> = hashMapOf("
+multi.each_with_index do |(key, codepoints), index|
+  puts ',' unless index.zero?
+  print "\"#{key}\" to \"#{codepoints.map { |codepoint| format('\\u%04X', codepoint) }.join}\""
+end
+puts ")"
 
 puts "}"
 
