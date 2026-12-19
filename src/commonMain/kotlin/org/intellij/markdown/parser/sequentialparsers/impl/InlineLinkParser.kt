@@ -17,6 +17,11 @@ class InlineLinkParser : SequentialParser {
 
         while (iterator.type != null) {
             if (iterator.type == MarkdownTokenTypes.LBRACKET) {
+                // A `[` around another link is text, so it is not passed on to the reference link parser either.
+                if (scanIndex.containsLink(iterator)) {
+                    iterator = iterator.advance()
+                    continue
+                }
                 val inlineLink = parseInlineLink(iterator, scanIndex = scanIndex)
                 if (inlineLink != null) {
                     iterator = inlineLink.iteratorPosition.advance()
@@ -43,7 +48,28 @@ class InlineLinkParser : SequentialParser {
             }
 
             val startIndex = iterator.index
-            // The link text is collected only once the link is known to be complete,
+            val tail = parseInlineLinkTail(iterator, scanIndex)
+                    ?: return null
+            val it = tail.iteratorPosition
+            val linkText = LinkParserUtil.parseLinkText(iterator)
+                    ?: return null
+
+            return LocalParsingResult(it,
+                    linkText.parsedNodes
+                            + tail.parsedNodes
+                            + SequentialParser.Node(startIndex..it.index + 1, MarkdownElementTypes.INLINE_LINK),
+                    linkText.rangesToProcessFurther)
+        }
+
+        /**
+         * The part of the inline link starting at [iterator] after its text, up to the closing `)`,
+         * with the destination and title nodes, or `null` if there is no such link.
+         */
+        internal fun parseInlineLinkTail(
+            iterator: TokensCache.Iterator,
+            scanIndex: LinkParserUtil.ScanIndex?
+        ): LocalParsingResult? {
+            // The link text is collected by parseInlineLink only once the link is known to be complete,
             // so that with a scan index a failed candidate costs no scan of it.
             var it = if (scanIndex != null) {
                 scanIndex.matchingBracket(iterator)
@@ -75,15 +101,10 @@ class InlineLinkParser : SequentialParser {
             if (it.type != MarkdownTokenTypes.RPAREN) {
                 return null
             }
-            val linkText = LinkParserUtil.parseLinkText(iterator)
-                    ?: return null
 
             return LocalParsingResult(it,
-                    linkText.parsedNodes
-                            + (linkDestination?.parsedNodes ?: emptyList())
-                            + (linkTitle?.parsedNodes ?: emptyList())
-                            + SequentialParser.Node(startIndex..it.index + 1, MarkdownElementTypes.INLINE_LINK),
-                    linkText.rangesToProcessFurther)
+                    (linkDestination?.parsedNodes ?: emptyList())
+                            + (linkTitle?.parsedNodes ?: emptyList()))
         }
 
 

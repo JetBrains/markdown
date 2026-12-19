@@ -58,6 +58,19 @@ class LinkParserUtil {
             MarkdownTokenTypes.DOUBLE_QUOTE,
         ).associateWith { lazy { nextPositions(it) } }
 
+        // The token indices, in order, of the `[` that start an inline or a full reference link, whatever their text contains.
+        private val linkStarts by lazy {
+            val result = ArrayList<Int>()
+            for (iterator in iterators) {
+                if (iterator.type == MarkdownTokenTypes.LBRACKET
+                        && (InlineLinkParser.parseInlineLinkTail(iterator, this) != null
+                                || ReferenceLinkParser.parseFullReferenceLinkLabel(iterator, this) != null)) {
+                    result.add(iterator.index)
+                }
+            }
+            result
+        }
+
         private fun matchPairs(open: IElementType, close: IElementType): IntArray {
             val result = IntArray(iterators.size) { -1 }
             val stack = ArrayDeque<Int>()
@@ -92,6 +105,17 @@ class LinkParserUtil {
 
         /** The `]` matching the `[` at [iterator], as found by [parseLinkText]. */
         internal fun matchingBracket(iterator: TokensCache.Iterator) = find(iterator, matchingBracket)
+
+        /**
+         * Whether the text of the link starting at [iterator] contains the start of another link.
+         * Links may not contain other links, so of nested candidates only the innermost one is a link.
+         */
+        internal fun containsLink(iterator: TokensCache.Iterator): Boolean {
+            val textEnd = matchingBracket(iterator) ?: return false
+            val found = linkStarts.binarySearch(iterator.index)
+            val next = if (found >= 0) found + 1 else -found - 1
+            return next < linkStarts.size && linkStarts[next] < textEnd.index
+        }
 
         internal fun destinationEnd(iterator: TokensCache.Iterator) = find(iterator, destinationEnd)
 

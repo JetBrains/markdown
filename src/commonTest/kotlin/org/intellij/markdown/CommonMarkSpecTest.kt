@@ -3161,14 +3161,12 @@ class CommonMarkSpecTest : SpecTest(org.intellij.markdown.flavours.commonmark.Co
     )
 
     @Test
-    @Ignore
     fun testLinksExample517() = doTest(
             markdown = "[foo [bar](/uri)](/uri)\n",
             html = "<p>[foo <a href=\"/uri\">bar</a>](/uri)</p>\n"
     )
 
     @Test
-    @Ignore
     fun testLinksExample518() = doTest(
             markdown = "[foo *[bar [baz](/uri)](/uri)*](/uri)\n",
             html = "<p>[foo <em>[bar <a href=\"/uri\">baz</a>](/uri)</em>](/uri)</p>\n"
@@ -3250,14 +3248,12 @@ class CommonMarkSpecTest : SpecTest(org.intellij.markdown.flavours.commonmark.Co
     )
 
     @Test
-    @Ignore
     fun testLinksExample531() = doTest(
             markdown = "[foo [bar](/uri)][ref]\n\n[ref]: /uri\n",
             html = "<p>[foo <a href=\"/uri\">bar</a>]<a href=\"/uri\">ref</a></p>\n"
     )
 
     @Test
-    @Ignore
     fun testLinksExample532() = doTest(
             markdown = "[foo *bar [baz][ref]*][ref]\n\n[ref]: /uri\n",
             html = "<p>[foo <em>bar <a href=\"/uri\">baz</a></em>]<a href=\"/uri\">ref</a></p>\n"

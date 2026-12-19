@@ -39,9 +39,8 @@ foo <strong>bar</strong>
 </a>
 </p>
 <p>
-<a href="/uri">
-foo <a href="/uri">bar</a>
-</a>
+[foo <a href="/uri">bar</a>
+]<a href="/uri">ref</a>
 </p>
 <p>
 <a href="/url" title="title">foo</a>
