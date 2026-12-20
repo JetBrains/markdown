@@ -12,7 +12,6 @@ import org.intellij.markdown.parser.constraints.extendsPrev
 import org.intellij.markdown.parser.constraints.getCharsEaten
 import org.intellij.markdown.parser.markerblocks.MarkerBlock
 import org.intellij.markdown.parser.markerblocks.MarkerBlockImpl
-import org.intellij.markdown.parser.sequentialparsers.SequentialParser
 
 class GitHubAlertMarkerBlock(
     pos: LookaheadText.Position,
@@ -29,9 +28,7 @@ class GitHubAlertMarkerBlock(
         // The provider has already validated that the line content after the marker is `[!TYPE]`,
         // so the closing bracket is guaranteed to be present.
         val titleEnd = lineStartOffset + pos.currentLine.indexOf(']', charsEaten) + 1
-        productionHolder.addProduction(listOf(
-            SequentialParser.Node(titleStart..titleEnd, GFMTokenTypes.ALERT_TITLE)
-        ))
+        productionHolder.addNode(titleStart..titleEnd, GFMTokenTypes.ALERT_TITLE)
     }
 
     override fun allowsSubBlocks(): Boolean = firstLineSeen
