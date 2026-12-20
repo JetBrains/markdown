@@ -66,6 +66,16 @@ class StreamingMarkdownConsistencyTest {
     }
 
     @Test
+    fun consecutiveTablesWithDifferentFormattingArriveOneCharacterAtATime() {
+        val header = "| a | b |\n| --- | --- |\n"
+        val text = "# title\n\n" + header +
+                "| **one** | [two](url) |\n| a\\|b | `code` |\n\n" +
+                header + "| plain!! | other text |\n"
+
+        assertStreamingMatchesFullParse(text, listOf(1))
+    }
+
+    @Test
     fun nestedListArrivesLineByLine() {
         val text = """
             - first item
