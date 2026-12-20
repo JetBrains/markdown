@@ -22,6 +22,7 @@ class LinkParserUtil {
                 iterator = iterator.advance()
             }
         }
+        private var hasNestedBrackets = false
         private val matchingBracket = matchPairs(MarkdownTokenTypes.LBRACKET, MarkdownTokenTypes.RBRACKET)
 
         // Mirrors the loop of parseLinkDestination without braces: destinationEnd[i] is where
@@ -76,7 +77,12 @@ class LinkParserUtil {
             val stack = ArrayDeque<Int>()
             for (i in iterators.indices) {
                 when (iterators[i].type) {
-                    open -> stack.addLast(i)
+                    open -> {
+                        if (open == MarkdownTokenTypes.LBRACKET && stack.isNotEmpty()) {
+                            hasNestedBrackets = true
+                        }
+                        stack.addLast(i)
+                    }
                     close -> if (stack.isNotEmpty()) result[stack.removeLast()] = i
                 }
             }
@@ -111,6 +117,7 @@ class LinkParserUtil {
          * Links may not contain other links, so of nested candidates only the innermost one is a link.
          */
         internal fun containsLink(iterator: TokensCache.Iterator): Boolean {
+            if (!hasNestedBrackets) return false
             val textEnd = matchingBracket(iterator) ?: return false
             val found = linkStarts.binarySearch(iterator.index)
             val next = if (found >= 0) found + 1 else -found - 1
