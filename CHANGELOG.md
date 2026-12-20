@@ -29,6 +29,7 @@
 - Leave `StreamingMarkdownFile` unchanged when `append` is cancelled so the chunk can be retried (#274)
 - Accept CRLF and bare CR line endings in `MarkdownParser#parse` and `StreamingMarkdownFile`; AST offsets still refer to the text that was passed in (#49)
 - Parse a paragraph of several lines followed by `---` or `===` as one setext heading, as required by CommonMark, instead of a paragraph and a thematic break or literal `===`
+- Reuse inline parsing results for completed table cells when streaming GitHub Flavored Markdown
 
 ## [0.7.18]
 
