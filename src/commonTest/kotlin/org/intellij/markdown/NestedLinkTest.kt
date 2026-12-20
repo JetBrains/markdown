@@ -14,6 +14,18 @@ class NestedLinkTest {
     }
 
     @Test
+    fun testNestedLinkWithTitleAndBalancedParentheses() = doTest(
+        markdown = "[a [b](/u(v) \"t\")](/outer)\n",
+        html = "<p>[a <a href=\"/u(v)\" title=\"t\">b</a>](/outer)</p>\n"
+    )
+
+    @Test
+    fun testIncompleteInnerTitleDoesNotHideOuterLink() = doTest(
+        markdown = "[a [b](/u \"t)](/outer)\n",
+        html = "<p><a href=\"/outer\">a [b](/u &quot;t)</a></p>\n"
+    )
+
+    @Test
     fun testInlineLinkContainingFullReferenceLink() = doTest(
         markdown = "[foo [bar][ref]](/uri)\n\n[ref]: /url\n",
         html = "<p>[foo <a href=\"/url\">bar</a>](/uri)</p>\n"
