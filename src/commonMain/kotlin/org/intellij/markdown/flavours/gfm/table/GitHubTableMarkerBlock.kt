@@ -78,25 +78,22 @@ class GitHubTableMarkerBlock(pos: LookaheadText.Position,
 
         val line = lineConstraints.eatItselfFromString(pos.currentLine)
 
-        val cells = splitByPipes(line)
         var cellNodesAdded = 0
-        for (i in cells.indices) {
-            val cell = cells[i]
-            if (!cell.isBlank() || i in 1..cells.lastIndex - 1) {
-                result.add(SequentialParser.Node(offset..offset + cell.length, GFMTokenTypes.CELL))
+        line.forEachPipeSegment { start, end ->
+            if (line.isTableCell(start, end)) {
+                result.add(SequentialParser.Node(offset + start..offset + end, GFMTokenTypes.CELL))
                 cellNodesAdded++
             }
-            offset += cell.length
-            if (i < cells.lastIndex) {
-                result.add(SequentialParser.Node(offset..offset + 1, GFMTokenTypes.TABLE_SEPARATOR))
+            if (end < line.length) {
+                val pipe = offset + end
+                result.add(SequentialParser.Node(pipe..pipe + 1, GFMTokenTypes.TABLE_SEPARATOR))
             }
-            offset += 1
-
             if (cellNodesAdded >= tableColumnsNumber) {
-                if (offset < pos.nextLineOrEofOffset) {
-                    result.add(SequentialParser.Node(offset..pos.nextLineOrEofOffset, GFMTokenTypes.TABLE_SEPARATOR))
+                val rest = offset + end + 1
+                if (rest < pos.nextLineOrEofOffset) {
+                    result.add(SequentialParser.Node(rest..pos.nextLineOrEofOffset, GFMTokenTypes.TABLE_SEPARATOR))
                 }
-                break
+                return result
             }
         }
         return result
@@ -109,22 +106,27 @@ class GitHubTableMarkerBlock(pos: LookaheadText.Position,
     companion object {
         fun splitByPipes(text: CharSequence): List<String> {
             val result = arrayListOf<String>()
-            var startIndex = 0
-            for (index in text.indices) {
-                val char = text[index]
-                if (char != '|') {
-                    continue
-                }
-                val charBefore = text[(index - 1).coerceAtLeast(0)]
-                if (charBefore == '\\') {
-                    continue
-                }
-                val substring = text.substring(startIndex, index)
-                result.add(substring)
-                startIndex = index + 1
-            }
-            result.add(text.substring(startIndex))
+            text.forEachPipeSegment { start, end -> result.add(text.substring(start, end)) }
             return result
         }
     }
+}
+
+internal inline fun CharSequence.forEachPipeSegment(action: (Int, Int) -> Unit) {
+    var start = 0
+    for (index in indices) {
+        if (this[index] == '|' && (index == 0 || this[index - 1] != '\\')) {
+            action(start, index)
+            start = index + 1
+        }
+    }
+    action(start, length)
+}
+
+internal fun CharSequence.isTableCell(start: Int, end: Int): Boolean {
+    if (start > 0 && end < length) return true
+    for (index in start until end) {
+        if (!this[index].isWhitespace()) return true
+    }
+    return false
 }
