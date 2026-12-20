@@ -189,6 +189,7 @@ class MarkdownParser(
         @OptIn(ExperimentalApi::class)
         val firstOpenMarkerOffset = openMarkers.minOfOrNull { it.startOffset }
         firstOpenMarkerOffset?.let { unstableStartOffset = minOf(it, unstableStartOffset) }
+        if (unstableStartOffset == 0) return baseOffset
         val lastBlankLineEnd = text.lastBlankLineEndOrNull() ?: 0
         unstableStartOffset = minOf(lastBlankLineEnd, unstableStartOffset)
         return unstableStartOffset + baseOffset
