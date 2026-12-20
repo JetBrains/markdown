@@ -12,7 +12,6 @@ import org.intellij.markdown.parser.markerblocks.MarkerBlock
 import org.intellij.markdown.parser.markerblocks.MarkerBlockProvider
 import org.intellij.markdown.parser.markerblocks.impl.ParagraphMarkerBlock
 import org.intellij.markdown.parser.markerblocks.providers.*
-import org.intellij.markdown.parser.sequentialparsers.SequentialParser
 import kotlin.math.min
 
 open class CommonMarkMarkerProcessor(productionHolder: ProductionHolder, constraintsBase: MarkdownConstraints)
@@ -69,7 +68,7 @@ open class CommonMarkMarkerProcessor(productionHolder: ProductionHolder, constra
             else ->
                 MarkdownTokenTypes.LIST_BULLET
         }
-        productionHolder.addProduction(listOf(SequentialParser.Node(startOffset..endOffset, type)))
+        productionHolder.addNode(startOffset..endOffset, type)
     }
 
     override fun populateContinuedConstraintsTokens(pos: LookaheadText.Position,
@@ -84,11 +83,9 @@ open class CommonMarkMarkerProcessor(productionHolder: ProductionHolder, constra
         }
 
         val lineStart = pos.offset + 1
-        val markers = ArrayList<SequentialParser.Node>()
         constraints.forEachContinuedBlockQuoteMarker(pos.currentLine) { start, end ->
-            markers.add(SequentialParser.Node(lineStart + start..lineStart + end, MarkdownTokenTypes.BLOCK_QUOTE))
+            productionHolder.addNode(lineStart + start..lineStart + end, MarkdownTokenTypes.BLOCK_QUOTE)
         }
-        productionHolder.addProduction(markers)
     }
 
     override fun createNewMarkerBlocks(pos: LookaheadText.Position,
