@@ -22,6 +22,7 @@
 - Parse a link whose `<...>` destination contains a line ending as text, as in `[link](<foo` followed by `bar>)` on the next line
 - Case fold link labels like commonmark.js, so that `[ẞ]` matches the definition `[SS]: /url`
 - Parse only the innermost of nested links as a link, as in `[foo [bar](/uri)](/uri)` or `[foo [bar](/uri)][ref]`, since links may not contain other links
+- Skip checking for nested links when square brackets are not nested
 - Leave `StreamingMarkdownFile` unchanged when `append` is cancelled so the chunk can be retried (#274)
 
 ## [0.7.18]
