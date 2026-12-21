@@ -50,31 +50,10 @@ class GitHubTableMarkerProvider : MarkerBlockProvider<MarkerProcessor.StateInfo>
     companion object {
         private fun countHeaderCells(line: CharSequence): Int {
             var result = 0
-            var cellStart = 0
-            var cellIndex = 0
-            for (index in line.indices) {
-                if (line[index] != '|' || index > 0 && line[index - 1] == '\\') {
-                    continue
-                }
-                if (cellIndex > 0 || line.hasNonWhitespace(cellStart, index)) {
-                    result++
-                }
-                cellStart = index + 1
-                cellIndex++
-            }
-            if (line.hasNonWhitespace(cellStart, line.length)) {
-                result++
+            line.forEachPipeSegment { start, end ->
+                if (line.isTableCell(start, end)) result++
             }
             return result
-        }
-
-        private fun CharSequence.hasNonWhitespace(start: Int, end: Int): Boolean {
-            for (index in start until end) {
-                if (!this[index].isWhitespace()) {
-                    return true
-                }
-            }
-            return false
         }
 
         /**
