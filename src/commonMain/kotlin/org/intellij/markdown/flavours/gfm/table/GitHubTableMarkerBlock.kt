@@ -21,8 +21,7 @@ class GitHubTableMarkerBlock(pos: LookaheadText.Position,
     var currentLine = 0
 
     init {
-        productionHolder.addProduction(listOf(SequentialParser.Node(pos.offset..pos.nextLineOrEofOffset,
-                GFMElementTypes.HEADER)))
+        productionHolder.addNode(pos.offset..pos.nextLineOrEofOffset, GFMElementTypes.HEADER)
         productionHolder.addProduction(fillCells(pos))
     }
 
@@ -37,8 +36,7 @@ class GitHubTableMarkerBlock(pos: LookaheadText.Position,
             val line = lineConstraints.eatItselfFromString(pos.currentLine)
             val separatorStart = pos.offset + 1 + lineConstraints.getCharsEaten(pos.currentLine) +
                                  GitHubTableMarkerProvider.passWhiteSpaces(line, 0)
-            productionHolder.addProduction(listOf(SequentialParser.Node(separatorStart..pos.nextLineOrEofOffset,
-                    GFMTokenTypes.TABLE_SEPARATOR)))
+            productionHolder.addNode(separatorStart..pos.nextLineOrEofOffset, GFMTokenTypes.TABLE_SEPARATOR)
             return MarkerBlock.ProcessingResult.CANCEL
         }
 
@@ -50,10 +48,9 @@ class GitHubTableMarkerBlock(pos: LookaheadText.Position,
         if (cellsAndSeps.isEmpty()) {
             return MarkerBlock.ProcessingResult.DEFAULT
         }
-        productionHolder.addProduction(
-                listOf(SequentialParser.Node(cellsAndSeps.first().range.first..cellsAndSeps.last().range.last,
-                        GFMElementTypes.ROW))
-                        + cellsAndSeps)
+        val rowRange = cellsAndSeps.first().range.first..cellsAndSeps.last().range.last
+        productionHolder.addNode(rowRange, GFMElementTypes.ROW)
+        productionHolder.addProduction(cellsAndSeps)
         return MarkerBlock.ProcessingResult.CANCEL
     }
 
