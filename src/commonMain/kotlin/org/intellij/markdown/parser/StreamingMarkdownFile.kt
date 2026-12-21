@@ -54,7 +54,8 @@ interface StreamingMarkdownFile: ASTNode {
      * Markdown structure ending at the current offset.
      * If parsing is cancelled, the document is unchanged and the chunk can be retried.
      *
-     * Note: This method is not thread-safe and should not be called concurrently.
+     * This method is not thread-safe. Calls on the same file must not overlap.
+     * @throws IllegalStateException if called recursively while parsing an append.
      */
     fun append(chunk: CharSequence)
 }
@@ -67,7 +68,7 @@ fun EmptyStreamingMarkdownFile(
 /**
  * Creates a [StreamingMarkdownFile] whose [StreamingMarkdownFile.append] checks [cancellationToken]
  * while parsing, so an append can be aborted. This matters most when the
- * [StreamingMarkdownFile.unstableTail] is large, since the whole of it is reparsed on every append.
+ * [StreamingMarkdownFile.unstableTail] is large.
  */
 @Suppress("FunctionName")
 fun EmptyStreamingMarkdownFile(
@@ -87,32 +88,39 @@ private class StreamingMarkdownFileImpl(
     // FIXME: use backing fields feature with Kotlin 2.3.0
     private var unstableTailBacking: List<ASTNode> = emptyList()
 
-    override val endOffset: Int
-        get() = stableTextLength + unstableText.length
+    private var appending = false
+
+    // A cancellation callback can read the file while the buffer already contains the new chunk.
+    override var endOffset: Int = 0
+        private set
 
     override val stableChildren: List<ASTNode>
         get() = stableChildrenBacking
 
     override val unstableTail: List<ASTNode>
-        get() = unstableTailBacking
+        get() {
+            // The caller may retain the list without reading any of its nodes yet.
+            (unstableTailBacking.singleOrNull() as? StreamingCodeFence)?.publish()
+            return unstableTailBacking
+        }
 
     override fun append(chunk: CharSequence) {
+        check(!appending) { "Cannot append recursively to the same Markdown file" }
         if (chunk.isEmpty()) {
             return
         }
 
         val previousLength = unstableText.length
+        appending = true
         val (unstableTree, unstableStartOffset) = try {
             unstableText.append(chunk)
-            parser.parseStreaming(
-                MARKDOWN_FILE,
-                unstableText,
-                parseInlines = true,
-                baseOffset = stableTextLength
-            )
+            parser.tryExtendCodeFence(unstableTailBacking.singleOrNull(), unstableText, stableTextLength)
+                ?: parser.parseStreaming(MARKDOWN_FILE, unstableText, parseInlines = true, baseOffset = stableTextLength)
         } catch (e: Throwable) {
             unstableText.setLength(previousLength)
             throw e
+        } finally {
+            appending = false
         }
 
         val stableBoundary = unstableStartOffset - stableTextLength
@@ -127,5 +135,6 @@ private class StreamingMarkdownFileImpl(
         } else {
             unstableTailBacking = unstableTree.children
         }
+        endOffset = stableTextLength + unstableText.length
     }
 }
