@@ -1,6 +1,7 @@
 # IntelliJ Markdown Changelog
 
 ## [Unreleased]
+- Keep the document length in sync with the tree during cancellation checks and reject recursive appends to the same streaming file
 - Decode character references above U+FFFF, such as `&#x1F600;` or `&Afr;`, to the right character instead of a truncated one, and replace `&#0;`, surrogates and out of range numeric references with U+FFFD as required by CommonMark
 - Parse an ATX heading followed by `---` or `===` as a heading, not as setext content (IJPL-94630)
 - Close emphasis, strikethrough and highlight right after an escaped delimiter character, as in `**Name\***`
