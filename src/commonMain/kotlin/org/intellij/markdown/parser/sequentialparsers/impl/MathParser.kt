@@ -13,10 +13,16 @@ class MathParser : SequentialParser {
     override fun parse(tokens: TokensCache, rangesToGlue: List<IntRange>): SequentialParser.ParsingResult {
         val result = SequentialParser.ParsingResultBuilder()
         val delegateIndices = RangesListBuilder()
-        var linkRangeIndex = 0
-        var skipUntil = -1
         var iterator = tokens.RangesListIterator(rangesToGlue)
 
+        while (iterator.type != null && iterator.type != GFMTokenTypes.DOLLAR) {
+            delegateIndices.put(iterator.index)
+            iterator = iterator.advance()
+        }
+        if (iterator.type == null) return result.withFurtherProcessing(delegateIndices.get())
+
+        var linkRangeIndex = 0
+        var skipUntil = -1
         val ranges = collectLinkRanges(tokens, rangesToGlue)
         val nextClosers = collectNextClosingIndices(tokens, rangesToGlue, ranges)
 
