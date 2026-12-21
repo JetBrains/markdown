@@ -51,20 +51,22 @@ Markdown:MARKDOWN_FILE
   Markdown:HORIZONTAL_RULE('---')
   Markdown:EOL('\n')
   Markdown:EOL('\n')
-  Markdown:PARAGRAPH
-    Markdown:TEXT('Foo')
+  Markdown:SETEXT_2
+    Markdown:SETEXT_CONTENT
+      Markdown:TEXT('Foo')
+      Markdown:EOL('\n')
+      Markdown:TEXT('Bar')
     Markdown:EOL('\n')
-    Markdown:TEXT('Bar')
-  Markdown:EOL('\n')
-  Markdown:HORIZONTAL_RULE('---')
+    Markdown:SETEXT_2('---')
   Markdown:EOL('\n')
   Markdown:EOL('\n')
-  Markdown:PARAGRAPH
-    Markdown:TEXT('Foo')
+  Markdown:SETEXT_1
+    Markdown:SETEXT_CONTENT
+      Markdown:TEXT('Foo')
+      Markdown:EOL('\n')
+      Markdown:TEXT('Bar')
     Markdown:EOL('\n')
-    Markdown:TEXT('Bar')
-    Markdown:EOL('\n')
-    Markdown:TEXT('===')
+    Markdown:SETEXT_1('===')
   Markdown:EOL('\n')
   Markdown:EOL('\n')
   Markdown:HORIZONTAL_RULE('---')
