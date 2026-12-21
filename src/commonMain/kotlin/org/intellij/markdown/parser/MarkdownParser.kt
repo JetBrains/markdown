@@ -8,6 +8,8 @@ import org.intellij.markdown.ast.ASTNodeBuilder
 import org.intellij.markdown.ast.CompositeASTNode
 import org.intellij.markdown.ast.LeafASTNode
 import org.intellij.markdown.flavours.MarkdownFlavourDescriptor
+import org.intellij.markdown.flavours.commonmark.CommonMarkFlavourDescriptor
+import org.intellij.markdown.flavours.gfm.GFMFlavourDescriptor
 import org.intellij.markdown.flavours.gfm.GFMTokenTypes
 import org.intellij.markdown.lexer.Compat.assert
 import org.intellij.markdown.lexer._MarkdownLexer
@@ -116,6 +118,73 @@ class MarkdownParser(
             else
                 topLevelFallback(root, text.subSequence(startOffset, text.length), startOffset)
         }
+    }
+
+    internal fun tryExtendCodeFence(
+        previous: ASTNode?,
+        text: CharSequence,
+        baseOffset: Int
+    ): StreamingMarkdownParseResult? {
+        if (previous?.type != MarkdownElementTypes.CODE_FENCE || previous.startOffset != baseOffset) return null
+        // Subclasses can override the fence syntax, including the closing delimiter.
+        if (flavour::class != CommonMarkFlavourDescriptor::class && flavour::class != GFMFlavourDescriptor::class) {
+            return null
+        }
+        val marker = text[0]
+        if (marker != '`' && marker != '~') return null
+        val last = previous.children.lastOrNull() ?: return null
+        // The opening line must be complete and the fence must still be open.
+        if (last.type != MarkdownTokenTypes.EOL && last.type != MarkdownTokenTypes.CODE_FENCE_CONTENT) return null
+
+        cancellationToken.checkCancelled()
+        val from = previous.endOffset - baseOffset
+        if (mayCloseFence(text, from, marker)) return null
+
+        val children = extendFenceChildren(previous.children, text, from, baseOffset)
+        val builder = ASTNodeBuilder(text, cancellationToken, baseOffset)
+        val fence = builder.createCompositeNode(MarkdownElementTypes.CODE_FENCE, children)
+        val tree = builder.createCompositeNode(MarkdownElementTypes.MARKDOWN_FILE, listOf(fence))
+        return StreamingMarkdownParseResult(tree, baseOffset)
+    }
+
+    private fun mayCloseFence(text: CharSequence, from: Int, marker: Char): Boolean {
+        // A closing run needs at least three markers. It may straddle the chunk boundary.
+        var run = 0
+        for (i in maxOf(0, from - 2) until text.length) {
+            checkCancellationPeriodically(i)
+            run = if (text[i] == marker) run + 1 else 0
+            if (run == 3) return true
+        }
+        return false
+    }
+
+    private fun extendFenceChildren(old: List<ASTNode>, text: CharSequence, from: Int, baseOffset: Int): List<ASTNode> {
+        val children = ArrayList<ASTNode>(old.size + 2)
+        val partial = old.last().type == MarkdownTokenTypes.CODE_FENCE_CONTENT
+        val count = if (partial) old.lastIndex else old.size
+        // Attaching old leaves to the new fence would change their parents in earlier snapshots.
+        for (i in 0 until count) {
+            checkCancellationPeriodically(i)
+            val leaf = old[i]
+            children.add(LeafASTNode(leaf.type, leaf.startOffset, leaf.endOffset))
+        }
+
+        var start = if (partial) old.last().startOffset else baseOffset + from
+        for (i in from until text.length) {
+            checkCancellationPeriodically(i)
+            if (text[i] != '\n') continue
+            val end = baseOffset + i
+            if (start < end) children.add(LeafASTNode(MarkdownTokenTypes.CODE_FENCE_CONTENT, start, end))
+            children.add(LeafASTNode(MarkdownTokenTypes.EOL, end, end + 1))
+            start = end + 1
+        }
+        val end = baseOffset + text.length
+        if (start < end) children.add(LeafASTNode(MarkdownTokenTypes.CODE_FENCE_CONTENT, start, end))
+        return children
+    }
+
+    private fun checkCancellationPeriodically(index: Int) {
+        if ((index and 1023) == 0) cancellationToken.checkCancelled()
     }
 
     internal fun parseStreaming(root: IElementType, text: CharSequence, parseInlines: Boolean, baseOffset: Int): StreamingMarkdownParseResult {
