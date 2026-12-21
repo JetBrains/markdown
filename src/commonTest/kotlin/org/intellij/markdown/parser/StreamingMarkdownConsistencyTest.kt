@@ -2,12 +2,14 @@ package org.intellij.markdown.parser
 
 import org.intellij.markdown.ast.ASTNode
 import org.intellij.markdown.flavours.gfm.GFMFlavourDescriptor
+import org.intellij.markdown.html.HtmlGenerator
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class StreamingMarkdownConsistencyTest {
-    private val parser = MarkdownParser(GFMFlavourDescriptor())
+    private val flavour = GFMFlavourDescriptor()
+    private val parser = MarkdownParser(flavour)
 
     @Test
     fun fixedChunks() {
@@ -204,9 +206,13 @@ class StreamingMarkdownConsistencyTest {
 
             [jb]: https://www.jetbrains.com
         """.trimIndent()
-        assertStreamingMatchesFullParse(
+        val file = assertStreamingMatchesFullParse(
             text = text,
             chunkSizes = text.lineChunkSizes()
+        )
+        assertEquals(
+            HtmlGenerator(text, parser.buildMarkdownTreeFromString(text), flavour).generateHtml(),
+            HtmlGenerator(text, file, flavour).generateHtml()
         )
     }
 
@@ -234,7 +240,7 @@ class StreamingMarkdownConsistencyTest {
         )
     }
 
-    private fun assertStreamingMatchesFullParse(text: String, chunkSizes: List<Int>) {
+    private fun assertStreamingMatchesFullParse(text: String, chunkSizes: List<Int>): StreamingMarkdownFile {
         val file = EmptyStreamingMarkdownFile()
         val consumedText = StringBuilder()
         var offset = 0
@@ -255,6 +261,7 @@ class StreamingMarkdownConsistencyTest {
             offset += chunkSize
             chunkIndex++
         }
+        return file
     }
 
     private fun pseudoRandomChunkSizes(length: Int): List<Int> {
