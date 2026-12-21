@@ -52,7 +52,7 @@ class MarkdownParser(
 
     fun parse(root: IElementType, text: CharSequence, parseInlines: Boolean, baseOffset: Int): ASTNode {
         return try {
-            doParse(root, text, parseInlines, baseOffset).tree
+            doParse(root, LfText.from(text), parseInlines, baseOffset).tree
         }
         catch (e: MarkdownParsingException) {
             if (assertionsEnabled)
@@ -77,15 +77,23 @@ class MarkdownParser(
         return parse(root, text as CharSequence, parseInlines)
     }
 
+    /**
+     * Parses the range from [textStart] to [textEnd] of [text] as inline content.
+     * Unlike [parse], it does not convert line endings: the range must have LF line endings only.
+     */
     fun parseInline(root: IElementType, text: CharSequence, textStart: Int, textEnd: Int, baseOffset: Int): ASTNode {
+        return parseInline(root, LfText(text), textStart, textEnd, baseOffset)
+    }
+
+    private fun parseInline(root: IElementType, source: LfText, textStart: Int, textEnd: Int, baseOffset: Int): ASTNode {
         return try {
-            doParseInline(root, text, textStart, textEnd, baseOffset)
+            doParseInline(root, source, textStart, textEnd, baseOffset)
         }
         catch (e: MarkdownParsingException) {
             if (assertionsEnabled)
                 throw e
             else
-                inlineFallback(root, textStart, textEnd, baseOffset)
+                inlineFallback(root, source.sourceOffset(textStart), source.sourceOffset(textEnd), baseOffset)
         }
     }
 
@@ -100,6 +108,7 @@ class MarkdownParser(
      * An assertion is raised if [startOffset] is not a line start.
      * The children of the result are the same as the children of a full parse in that range.
      * The [ASTNode.endOffset] can be used as `startOffset` of the next call.
+     * Unlike [parse], it does not convert line endings: [text] must have LF line endings only.
      */
     fun parseBlock(text: CharSequence, startOffset: Int): ASTNode {
         require(startOffset < text.length) { "Nothing to parse at $startOffset in a text of ${text.length} chars" }
@@ -108,7 +117,7 @@ class MarkdownParser(
         }
         val root = MarkdownElementTypes.MARKDOWN_FILE
         return try {
-            doParse(root, text, parseInlines = false, startOffset = startOffset, stopAtNextBlock = true).tree
+            doParse(root, LfText(text), parseInlines = false, startOffset = startOffset, stopAtNextBlock = true).tree
         }
         catch (e: MarkdownParsingException) {
             if (assertionsEnabled)
@@ -120,12 +129,16 @@ class MarkdownParser(
 
     internal fun parseStreaming(root: IElementType, text: CharSequence, parseInlines: Boolean, baseOffset: Int): StreamingMarkdownParseResult {
         return try {
-            val (tree, openMarkers) = doParse(root, text, parseInlines, baseOffset)
+            val source = LfText.from(text)
+            val (tree, openMarkers) = doParse(root, source, parseInlines, baseOffset)
+            // The next chunk may start with the LF of a CRLF, so the line before a trailing CR has not ended yet
+            val endsInsideLineEnding = text.lastOrNull() == '\r'
+            val unstableStart = findUnstableStartOffset(openMarkers, source.text, endsInsideLineEnding)
             StreamingMarkdownParseResult(
                 tree = tree,
                 unstableStartOffset = keepTrailingCodeBlockOpen(
                     tree,
-                    keepTrailingListOpen(tree, keepNodesWhole(tree, findUnstableStartOffset(openMarkers, text, baseOffset)))
+                    keepTrailingListOpen(tree, keepNodesWhole(tree, source.sourceOffset(unstableStart) + baseOffset))
                 )
             )
         }
@@ -143,7 +156,7 @@ class MarkdownParser(
 
     private fun doParse(
         root: IElementType,
-        text: CharSequence,
+        source: LfText,
         parseInlines: Boolean = true,
         baseOffset: Int = 0,
         startOffset: Int = 0,
@@ -153,7 +166,7 @@ class MarkdownParser(
         val openMarkers = collectBlockProduction(
             flavour = flavour,
             root = root,
-            text = text,
+            text = source.text,
             startOffset = startOffset,
             stopAtNextBlock = stopAtNextBlock,
             productionHolder = productionHolder,
@@ -161,9 +174,9 @@ class MarkdownParser(
         )
 
         val nodeBuilder = if (parseInlines) {
-            InlineExpandingASTNodeBuilder(text, baseOffset)
+            InlineExpandingASTNodeBuilder(source, baseOffset)
         } else {
-            ASTNodeBuilder(text, cancellationToken, baseOffset)
+            ASTNodeBuilder(source, cancellationToken, baseOffset)
         }
 
         val builder = TopLevelBuilder(nodeBuilder, cancellationToken)
@@ -183,16 +196,16 @@ class MarkdownParser(
     private fun findUnstableStartOffset(
         openMarkers: List<MarkerBlock>,
         text: CharSequence,
-        baseOffset: Int
+        endsInsideLineEnding: Boolean
     ): Int {
         var unstableStartOffset = text.length
         @OptIn(ExperimentalApi::class)
         val firstOpenMarkerOffset = openMarkers.minOfOrNull { it.startOffset }
         firstOpenMarkerOffset?.let { unstableStartOffset = minOf(it, unstableStartOffset) }
-        if (unstableStartOffset == 0) return baseOffset
-        val lastBlankLineEnd = text.lastBlankLineEndOrNull() ?: 0
-        unstableStartOffset = minOf(lastBlankLineEnd, unstableStartOffset)
-        return unstableStartOffset + baseOffset
+        if (unstableStartOffset == 0) return 0
+        val lastLineEnd = text.lastIndexOf('\n', if (endsInsideLineEnding) text.length - 2 else text.length - 1)
+        val lastBlankLineEnd = text.lastBlankLineEndOrNull(lastLineEnd) ?: 0
+        return minOf(lastBlankLineEnd, unstableStartOffset)
     }
 
     /**
@@ -231,18 +244,19 @@ class MarkdownParser(
     }
 
     /**
-     * Return the exclusive end of the last blank line in the string. As in the block parser, only spaces and tabs make
-     * a line blank; a line holding other whitespace, such as `\r`, does not end a block.
+     * Return the exclusive end of the last blank line up to [lineEnd]. As in the block parser, only spaces and tabs make
+     * a line blank; a line holding other whitespace, such as a no-break space, does not end a block.
      * This guarantees O(1) memory usage and O(n) worst-case time complexity.
      */
-    private tailrec fun CharSequence.lastBlankLineEndOrNull(lineEnd: Int = lastIndexOf('\n')): Int? {
+    private tailrec fun CharSequence.lastBlankLineEndOrNull(lineEnd: Int): Int? {
         val lastLineEnd = lastIndexOf('\n', lineEnd - 1)
         if (lastLineEnd == -1) return null
         if ((lastLineEnd + 1 until lineEnd).all { this[it] == ' ' || this[it] == '\t' }) return lineEnd + 1
         return lastBlankLineEndOrNull(lastLineEnd)
     }
 
-    private fun doParseInline(root: IElementType, text: CharSequence, textStart: Int, textEnd: Int, baseOffset: Int = 0): ASTNode {
+    private fun doParseInline(root: IElementType, source: LfText, textStart: Int, textEnd: Int, baseOffset: Int): ASTNode {
+        val text = source.text
         val lexer = flavour.createInlinesLexer()
         // A `>` can only be a block quote marker at the start of a line. Inline content that starts in the
         // middle of a line (e.g. ATX heading content after `#`) must not have its first `>` lexed as one.
@@ -258,7 +272,7 @@ class MarkdownParser(
             cancellationToken = cancellationToken
         )
 
-        val builder = InlineBuilder(ASTNodeBuilder(text, cancellationToken, baseOffset), tokensCache, cancellationToken)
+        val builder = InlineBuilder(ASTNodeBuilder(source, cancellationToken, baseOffset), tokensCache, cancellationToken)
         return builder.buildTree(nodes + listOf(SequentialParser.Node(wholeRange, root)))
     }
 
@@ -276,13 +290,13 @@ class MarkdownParser(
     }
 
     private inner class InlineExpandingASTNodeBuilder(
-        text: CharSequence,
+        private val source: LfText,
         private val baseOffset: Int
-    ) : ASTNodeBuilder(text, cancellationToken, baseOffset) {
+    ) : ASTNodeBuilder(source, cancellationToken, baseOffset) {
         override fun createLeafNodes(type: IElementType, startOffset: Int, endOffset: Int): List<ASTNode> {
             return when (type) {
                 in INLINE_CONTENT_TYPES ->
-                    listOf(parseInline(type, text, startOffset, endOffset, baseOffset))
+                    listOf(parseInline(type, source, startOffset, endOffset, baseOffset))
                 else ->
                     super.createLeafNodes(type, startOffset, endOffset)
             }

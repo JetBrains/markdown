@@ -6,12 +6,18 @@ import org.intellij.markdown.MarkdownTokenTypes
 import org.intellij.markdown.ast.impl.ListCompositeNode
 import org.intellij.markdown.ast.impl.ListItemCompositeNode
 import org.intellij.markdown.parser.CancellationToken
+import org.intellij.markdown.parser.LfText
 
-open class ASTNodeBuilder(
-    protected val text: CharSequence,
+open class ASTNodeBuilder internal constructor(
+    private val source: LfText,
     protected val cancellationToken: CancellationToken,
     private val baseOffset: Int
 ) {
+    protected val text: CharSequence = source.text
+
+    constructor(text: CharSequence, cancellationToken: CancellationToken, baseOffset: Int):
+            this(LfText(text), cancellationToken, baseOffset)
+
     /**
      * For compatibility only.
      */
@@ -36,19 +42,22 @@ open class ASTNodeBuilder(
                 }
 
                 if (nextEol > lastEol) {
-                    result.add(LeafASTNode(MarkdownTokenTypes.WHITE_SPACE, lastEol + baseOffset, nextEol + baseOffset))
+                    result.add(createLeafNode(MarkdownTokenTypes.WHITE_SPACE, lastEol, nextEol))
                 }
-                result.add(LeafASTNode(MarkdownTokenTypes.EOL, nextEol + baseOffset, nextEol + 1 + baseOffset))
+                result.add(createLeafNode(MarkdownTokenTypes.EOL, nextEol, nextEol + 1))
                 lastEol = nextEol + 1
             }
             if (endOffset > lastEol) {
-                result.add(LeafASTNode(MarkdownTokenTypes.WHITE_SPACE, lastEol + baseOffset, endOffset + baseOffset))
+                result.add(createLeafNode(MarkdownTokenTypes.WHITE_SPACE, lastEol, endOffset))
             }
 
             return result
         }
-        return listOf(LeafASTNode(type, startOffset + baseOffset, endOffset + baseOffset))
+        return listOf(createLeafNode(type, startOffset, endOffset))
     }
+
+    private fun createLeafNode(type: IElementType, startOffset: Int, endOffset: Int): ASTNode =
+        LeafASTNode(type, source.sourceOffset(startOffset) + baseOffset, source.sourceOffset(endOffset) + baseOffset)
 
     open fun createCompositeNode(type: IElementType, children: List<ASTNode>): CompositeASTNode {
         cancellationToken.checkCancelled()

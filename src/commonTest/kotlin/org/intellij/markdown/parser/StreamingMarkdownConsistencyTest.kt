@@ -26,6 +26,16 @@ class StreamingMarkdownConsistencyTest {
     }
 
     @Test
+    fun otherLineEndings() {
+        for (lineEnding in listOf("\r\n", "\r")) {
+            assertStreamingMatchesFullParse(
+                text = LARGE_MARKDOWN_TEXT.replace("\n", lineEnding),
+                chunkSizes = listOf(1, 2, 3, 5, 8, 13, 21, 34)
+            )
+        }
+    }
+
+    @Test
     fun setextHeadingArrivesLineByLine() {
         val text = """
             A heading
