@@ -75,7 +75,7 @@ open class CommonMarkMarkerProcessor(productionHolder: ProductionHolder, constra
                                                     constraints: MarkdownConstraints,
                                                     productionHolder: ProductionHolder) {
         // A paragraph lexes the markers in its text itself
-        if (markersStack.lastOrNull() is ParagraphMarkerBlock) {
+        if ((markersStack.lastOrNull() as? ParagraphMarkerBlock)?.isSetextHeader == false) {
             return
         }
         if (constraints !is CommonMarkdownConstraints || CommonMarkdownConstraints.BQ_CHAR !in constraints.types) {
