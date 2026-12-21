@@ -140,11 +140,23 @@ class MarkdownParser(
         val from = previous.endOffset - baseOffset
         if (mayCloseFence(text, from, marker)) return null
 
-        val children = extendFenceChildren(previous.children, text, from, baseOffset)
-        val builder = ASTNodeBuilder(text, cancellationToken, baseOffset)
-        val fence = builder.createCompositeNode(MarkdownElementTypes.CODE_FENCE, children)
-        val tree = builder.createCompositeNode(MarkdownElementTypes.MARKDOWN_FILE, listOf(fence))
-        return StreamingMarkdownParseResult(tree, baseOffset)
+        val partial = last.type == MarkdownTokenTypes.CODE_FENCE_CONTENT
+        val start = if (partial) last.startOffset else previous.endOffset
+        if (previous is StreamingCodeFence && !previous.published) {
+            val suffix = ArrayList<LeafASTNode>()
+            appendFenceLines(suffix, text, from, baseOffset, start)
+            cancellationToken.checkCancelled()
+            // A cancellation callback may have read the file while we prepared the suffix.
+            val result = StreamingMarkdownParseResult(previous.root, baseOffset)
+            if (previous.appendIfPrivate(suffix, partial)) return result
+        }
+
+        val children = copyFencePrefix(previous.children, partial)
+        appendFenceLines(children, text, from, baseOffset, start)
+        cancellationToken.checkCancelled()
+        val fence = StreamingCodeFence(children)
+        cancellationToken.checkCancelled()
+        return StreamingMarkdownParseResult(fence.root, baseOffset)
     }
 
     private fun mayCloseFence(text: CharSequence, from: Int, marker: Char): Boolean {
@@ -158,9 +170,8 @@ class MarkdownParser(
         return false
     }
 
-    private fun extendFenceChildren(old: List<ASTNode>, text: CharSequence, from: Int, baseOffset: Int): List<ASTNode> {
-        val children = ArrayList<ASTNode>(old.size + 2)
-        val partial = old.last().type == MarkdownTokenTypes.CODE_FENCE_CONTENT
+    private fun copyFencePrefix(old: List<ASTNode>, partial: Boolean): ArrayList<LeafASTNode> {
+        val children = ArrayList<LeafASTNode>(old.size + 2)
         val count = if (partial) old.lastIndex else old.size
         // Attaching old leaves to the new fence would change their parents in earlier snapshots.
         for (i in 0 until count) {
@@ -169,7 +180,17 @@ class MarkdownParser(
             children.add(LeafASTNode(leaf.type, leaf.startOffset, leaf.endOffset))
         }
 
-        var start = if (partial) old.last().startOffset else baseOffset + from
+        return children
+    }
+
+    private fun appendFenceLines(
+        children: ArrayList<LeafASTNode>,
+        text: CharSequence,
+        from: Int,
+        baseOffset: Int,
+        lineStart: Int
+    ) {
+        var start = lineStart
         for (i in from until text.length) {
             checkCancellationPeriodically(i)
             if (text[i] != '\n') continue
@@ -180,7 +201,6 @@ class MarkdownParser(
         }
         val end = baseOffset + text.length
         if (start < end) children.add(LeafASTNode(MarkdownTokenTypes.CODE_FENCE_CONTENT, start, end))
-        return children
     }
 
     private fun checkCancellationPeriodically(index: Int) {

@@ -98,7 +98,11 @@ private class StreamingMarkdownFileImpl(
         get() = stableChildrenBacking
 
     override val unstableTail: List<ASTNode>
-        get() = unstableTailBacking
+        get() {
+            // The caller may retain the list without reading any of its nodes yet.
+            (unstableTailBacking.singleOrNull() as? StreamingCodeFence)?.publish()
+            return unstableTailBacking
+        }
 
     override fun append(chunk: CharSequence) {
         check(!appending) { "Cannot append recursively to the same Markdown file" }
