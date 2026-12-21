@@ -15,7 +15,6 @@
 - Allow nested parentheses in the destination of a link reference definition, such as `[x]: /u(a(b))`, and reject a destination with an unclosed parenthesis
 - Escape `<`, `>`, `&` and `"` in the HTML of math expressions, so that `$a <b$` keeps its text (IJPL-184013)
 - Keep the extra indent of a GFM table separator line out of the `TABLE_SEPARATOR` token, as for the other rows (IJPL-61)
-- Scan GFM table rows without copying each cell into a separate string
 - Parse multiline HTML (IJPL-94560)
 - Check for cancellation once per 1024 comparisons
 - Render email autolinks such as `<foo@bar.example.com>` as `mailto:` links (IJPL-99067)
