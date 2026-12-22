@@ -66,6 +66,14 @@ class StreamingMarkdownConsistencyTest {
     }
 
     @Test
+    fun alertWithLazyLineArrivesInChunks() {
+        val text = "> [!NOTE]\nlazy\n> more\n\n> [!TIP]\n\nA paragraph after the alert."
+        for (chunkSize in 1..text.length) {
+            assertStreamingMatchesFullParse(text = text, chunkSizes = listOf(chunkSize))
+        }
+    }
+
+    @Test
     fun nestedListArrivesLineByLine() {
         val text = """
             - first item
