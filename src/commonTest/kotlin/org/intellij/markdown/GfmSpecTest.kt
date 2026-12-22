@@ -311,14 +311,12 @@ class GfmSpecTest : SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescri
     )
 
     @Test
-    @Ignore
     fun testSetextHeadingsExample51() = doTest(
             markdown = "Foo *bar\nbaz*\n====\n",
             html = "<h1>Foo <em>bar\nbaz</em></h1>\n"
     )
 
     @Test
-    @Ignore
     fun testSetextHeadingsExample52() = doTest(
             markdown = "  Foo *bar\nbaz*\t\n====\n",
             html = "<h1>Foo <em>bar\nbaz</em></h1>\n"
@@ -398,7 +396,6 @@ class GfmSpecTest : SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescri
     )
 
     @Test
-    @Ignore
     fun testSetextHeadingsExample65() = doTest(
             markdown = "Foo\nBar\n---\n",
             html = "<h2>Foo\nBar</h2>\n"

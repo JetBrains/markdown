@@ -90,6 +90,21 @@ class StreamingMarkdownFileTest {
     }
 
     @Test
+    fun paragraphOfSeveralLinesBecomesSetextHeading() {
+        val file = EmptyStreamingMarkdownFile()
+
+        file.append("hello\nworld\n")
+
+        assertTopLevelTypes(file.stableChildren)
+
+        file.append("---")
+
+        assertTopLevelTypes(file.stableChildren)
+        assertTopLevelTypes(file.unstableTail, MarkdownElementTypes.SETEXT_2)
+        assertChildrenAreStablePrefixPlusUnstableTail(file)
+    }
+
+    @Test
     fun longFormattedParagraphStaysAsSingleUnstableParagraph() {
         val file = EmptyStreamingMarkdownFile()
 

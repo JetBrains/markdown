@@ -28,7 +28,7 @@ class SetextHeaderProvider : MarkerBlockProvider<MarkerProcessor.StateInfo> {
             return emptyList()
         }
         if (MarkerBlockProvider.isStartOfLineWithConstraints(pos, currentConstaints)
-                && getNextLineFromConstraints(pos, currentConstaints)?.let { REGEX.matches(it) } == true) {
+                && pos.nextLinePosition()?.let { isUnderlineNext(it, currentConstaints) } == true) {
             return listOf(SetextHeaderMarkerBlock(currentConstaints, productionHolder))
         } else {
             return emptyList()
@@ -39,18 +39,19 @@ class SetextHeaderProvider : MarkerBlockProvider<MarkerProcessor.StateInfo> {
         return false
     }
 
-    private fun getNextLineFromConstraints(pos: LookaheadText.Position, constraints: MarkdownConstraints): CharSequence? {
-        val line = pos.nextLine ?: return null
-        val nextLineConstraints = constraints.applyToNextLine(pos.nextLinePosition())
-        if (nextLineConstraints.extendsPrev(constraints)) {
-            val content = nextLineConstraints.eatItselfFromString(line)
-            if (nextLineConstraints.isInListItem() && content.trim().contentEquals("-")) {
-                return null
-            }
-            return content
-        } else {
-            return null
+    /**
+     * Whether the line after [endOfLine] is a setext heading underline inside the blocks of [constraints].
+     */
+    internal fun isUnderlineNext(endOfLine: LookaheadText.Position, constraints: MarkdownConstraints): Boolean {
+        val nextLineConstraints = constraints.applyToNextLine(endOfLine)
+        if (!nextLineConstraints.extendsPrev(constraints)) {
+            return false
         }
+        val content = nextLineConstraints.eatItselfFromString(endOfLine.currentLine)
+        if (nextLineConstraints.isInListItem() && content.trim().contentEquals("-")) {
+            return false
+        }
+        return REGEX.matches(content)
     }
 
     companion object {
