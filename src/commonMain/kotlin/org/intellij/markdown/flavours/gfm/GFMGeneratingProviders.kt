@@ -10,6 +10,7 @@ import org.intellij.markdown.html.HtmlGenerator
 import org.intellij.markdown.html.InlineHolderGeneratingProvider
 import org.intellij.markdown.html.SimpleTagProvider
 import org.intellij.markdown.html.entities.EntityConverter
+import org.intellij.markdown.html.renderCodeSpan
 import org.intellij.markdown.lexer.Compat.assert
 
 private val DISALLOWED_RAW_HTML_TAG = Regex(
@@ -118,13 +119,15 @@ open class TableAwareCodeSpanGeneratingProvider : GeneratingProvider {
     override fun processNode(visitor: HtmlGenerator.HtmlGeneratingVisitor, text: String, node: ASTNode) {
         val isInsideTable = isInsideTable(node)
         val nodes = collectContentNodes(node)
-        val output = nodes.joinToString(separator = "") { processChild(it, text, isInsideTable).replaceNewLines() }.trimForCodeSpan()
-        visitor.consumeTagOpen(node, "code")
-        visitor.consumeHtml(output)
-        visitor.consumeTagClose("code")
+        renderCodeSpan(visitor, node, nodes.joinToString(separator = "") { processChild(it, text, isInsideTable) })
     }
 
-    /** From GFM spec: First, line endings are converted to spaces.*/
+    /**
+     * From GFM spec: First, line endings are converted to spaces.
+     *
+     * For ABI compatibility.
+     */
+    @Deprecated("TableAwareCodeSpanGeneratingProvider no longer calls it. Use replace() instead")
     protected fun CharSequence.replaceNewLines(): CharSequence =
         replace("\\r\\n?|\\n".toRegex(), " ")
 
@@ -135,7 +138,10 @@ open class TableAwareCodeSpanGeneratingProvider : GeneratingProvider {
      * a single space character is removed from the front and back.
      * This allows you to include code that begins or ends with backtick characters,
      * which must be separated by whitespace from the opening or closing backtick strings.
+     *
+     * For ABI compatibility.
      */
+    @Deprecated("TableAwareCodeSpanGeneratingProvider no longer calls it. Use removeSurrounding(\" \", \" \") instead")
     protected fun CharSequence.trimForCodeSpan(): CharSequence =
         if (isBlank()) this
         else removeSurrounding(" ", " ")

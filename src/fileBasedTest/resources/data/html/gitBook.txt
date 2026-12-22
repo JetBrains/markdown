@@ -131,7 +131,7 @@ Git comes with a tool called <code>git config</code>
 <ul>
 <li>
 <code>/etc/gitconfig</code>
- file: Contains values for every user on the system and all their repositories. If you pass the option<code>--system</code>
+ file: Contains values for every user on the system and all their repositories. If you pass the option<code> --system</code>
  to <code>git config</code>
 , it reads and writes from this file specifically.</li>
 <li>
@@ -699,7 +699,7 @@ You can pass files, directories, and file-glob patterns to the <code>git rm</cod
 <pre><code>$ git rm log/\*.log
 </code></pre>
 <p>
-Note the backslash (<code></code>
+Note the backslash (<code>\</code>
 ) in front of the <code>*</code>
 . This is necessary because Git does its own filename expansion in addition to your shell’s filename expansion. On Windows with the system console, the backslash must be omitted. This command removes all files that have the <code>.log</code>
  extension in the <code>log/</code>

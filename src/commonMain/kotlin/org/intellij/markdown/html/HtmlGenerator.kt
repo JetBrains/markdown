@@ -60,6 +60,17 @@ class HtmlGenerator(private val markdownText: String,
             htmlString.append(tagRenderer.openTag(node, tagName, *attributes, autoClose = autoClose))
         }
 
+        /**
+         * Opens a tag that starts at [srcStartOffset], after the start of [node].
+         * A [TagRenderer] only gets the node, so the start of the source range is corrected in the tag that it returns.
+         */
+        internal fun consumeTagOpen(node: ASTNode, tagName: CharSequence, srcStartOffset: Int) {
+            val tag = tagRenderer.openTag(node, tagName).toString()
+            val attribute = "$SRC_ATTRIBUTE_NAME=\"$srcStartOffset..${node.endOffset}\""
+            // With the space in front, so that an attribute like data-md-src-pos stays as it is
+            htmlString.append(tag.replaceFirst(" ${getSrcPosAttribute(node)}", " $attribute"))
+        }
+
         fun consumeTagClose(tagName: CharSequence) {
             htmlString.append(tagRenderer.closeTag(tagName))
         }
@@ -97,6 +108,11 @@ class HtmlGenerator(private val markdownText: String,
     }
 
     interface TagRenderer {
+        /**
+         * The tag can start after the start of [node]. In CommonMark and SFM, the node of a code span after an escaped
+         * backtick, as in ``` \``foo` ```, includes that backtick, but `<code>` starts after it. For such a tag,
+         * [HtmlGenerator] corrects the attribute from [getSrcPosAttribute] in the returned text.
+         */
         fun openTag(node: ASTNode,
                     tagName: CharSequence,
                     vararg attributes: CharSequence?,

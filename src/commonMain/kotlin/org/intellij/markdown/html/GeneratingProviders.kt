@@ -104,11 +104,36 @@ open class EqualDelimiterTrimmingInlineTagProvider(val tagName: String, val deli
 class CodeSpanGeneratingProvider: GeneratingProvider {
     override fun processNode(visitor: HtmlGenerator.HtmlGeneratingVisitor, text: String, node: ASTNode) {
         val nodes = node.children.subList(1, node.children.size - 1)
-        val output = nodes.joinToString(separator = "") { HtmlGenerator.leafText(text, it, false) }.trim()
-        visitor.consumeTagOpen(node, "code")
-        visitor.consumeHtml(output)
-        visitor.consumeTagClose("code")
+        renderCodeSpan(visitor, node, nodes.joinToString(separator = "") { HtmlGenerator.leafText(text, it, false) })
     }
+}
+
+// The parser replaces CRLF and CR, but the HTML generator reads the text that was passed in, which can still have them.
+// The indentation of the next line is not part of the content of a paragraph, so it goes too
+private val CODE_SPAN_LINE_ENDING_REGEX = Regex("(?:\\r\\n?|\\n)[ \\t]*")
+
+/**
+ * Renders the code span [node], whose text between the opening and closing backticks is [content].
+ * Shared by [CodeSpanGeneratingProvider] and [org.intellij.markdown.flavours.gfm.TableAwareCodeSpanGeneratingProvider].
+ */
+internal fun renderCodeSpan(visitor: HtmlGenerator.HtmlGeneratingVisitor, node: ASTNode, content: CharSequence) {
+    // Backslash escapes do not work in code spans, so the backslash of a closing `\`` belongs to the content
+    val closingBackslash = if (node.children.last().type == MarkdownTokenTypes.ESCAPED_BACKTICKS) "\\" else ""
+    val output = "$content$closingBackslash".replace(CODE_SPAN_LINE_ENDING_REGEX, " ")
+    // From the CommonMark spec: if the code span content both begins and ends with a space,
+    // but does not consist entirely of spaces, a single space is removed from the front and back.
+    // Tabs, no-break spaces and other whitespace do not count as spaces here.
+    val trimmed = if (output.all { it == ' ' }) output else output.removeSurrounding(" ", " ")
+    // An opening `\`` starts with an escaped, literal backtick that is not part of the code span:
+    // it goes before <code>, and the source range of <code> starts after it
+    if (node.children.first().type == MarkdownTokenTypes.ESCAPED_BACKTICKS) {
+        visitor.consumeHtml("`")
+        visitor.consumeTagOpen(node, "code", srcStartOffset = node.startOffset + "\\`".length)
+    } else {
+        visitor.consumeTagOpen(node, "code")
+    }
+    visitor.consumeHtml(trimmed)
+    visitor.consumeTagClose("code")
 }
 
 open class TransparentInlineHolderProvider(renderFrom: Int = 0, renderTo: Int = 0)
