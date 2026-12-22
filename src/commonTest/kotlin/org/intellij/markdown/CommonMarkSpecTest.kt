@@ -153,7 +153,6 @@ class CommonMarkSpecTest : SpecTest(org.intellij.markdown.flavours.commonmark.Co
     )
 
     @Test
-    @Ignore
     fun testEntityAndNumericCharacterReferencesExample25() = doTest(
             markdown = "&nbsp; &amp; &copy; &AElig; &Dcaron;\n&frac34; &HilbertSpace; &DifferentialD;\n&ClockwiseContourIntegral; &ngE;\n",
             html = "<p>  &amp; © Æ Ď\n¾ ℋ ⅆ\n∲ ≧̸</p>\n"
@@ -491,14 +490,12 @@ class CommonMarkSpecTest : SpecTest(org.intellij.markdown.flavours.commonmark.Co
     )
 
     @Test
-    @Ignore
     fun testSetextHeadingsExample81() = doTest(
             markdown = "Foo *bar\nbaz*\n====\n",
             html = "<h1>Foo <em>bar\nbaz</em></h1>\n"
     )
 
     @Test
-    @Ignore
     fun testSetextHeadingsExample82() = doTest(
             markdown = "  Foo *bar\nbaz*\t\n====\n",
             html = "<h1>Foo <em>bar\nbaz</em></h1>\n"
@@ -578,7 +575,6 @@ class CommonMarkSpecTest : SpecTest(org.intellij.markdown.flavours.commonmark.Co
     )
 
     @Test
-    @Ignore
     fun testSetextHeadingsExample95() = doTest(
             markdown = "Foo\nBar\n---\n",
             html = "<h2>Foo\nBar</h2>\n"

@@ -28,6 +28,15 @@ object EntityConverter {
                 if (g[4] != null) {
                     replacements[g[4]!!.value[0]] ?: match.value
                 } else {
+                    // A few named references expand to more than one code point, such as `&ngE;`.
+                    // They cannot be represented in [Entities.map], which holds one code point.
+                    val expansion = if (processEntities && g[1] != null) Entities.multi[match.value] else null
+                    if (expansion != null) {
+                        // The expansion is escaped like any other text. `&nvlt;` is `<` followed by a combining
+                        // character, and its `<` must not reach the HTML raw.
+                        return@replace expansion.map { replacements[it] ?: it.toString() }.joinToString("")
+                    }
+
                     val code = if (!processEntities) {
                         null
                     } else if (g[1] != null) {

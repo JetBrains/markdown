@@ -7,6 +7,7 @@ import org.intellij.markdown.parser.markerblocks.MarkerBlock
 import org.intellij.markdown.parser.markerblocks.MarkerBlockProvider
 import org.intellij.markdown.parser.markerblocks.impl.ParagraphMarkerBlock
 import org.intellij.markdown.parser.markerblocks.providers.BlockQuoteProvider
+import org.intellij.markdown.parser.markerblocks.providers.SetextHeaderProvider
 
 abstract class MarkerProcessor<T : MarkerProcessor.StateInfo>(private val productionHolder: ProductionHolder,
                                                               protected val startConstraints: MarkdownConstraints) {
@@ -59,6 +60,10 @@ abstract class MarkerProcessor<T : MarkerProcessor.StateInfo>(private val produc
         result
     }
 
+    private val isSetextUnderlineNext: (LookaheadText.Position, MarkdownConstraints) -> Boolean = { position, constraints ->
+        getMarkerBlockProviders().any { it is SetextHeaderProvider && it.isUnderlineNext(position, constraints) }
+    }
+
     open fun createNewMarkerBlocks(pos: LookaheadText.Position,
                                    productionHolder: ProductionHolder): List<MarkerBlock> {
         assert(MarkerBlockProvider.isStartOfLineWithConstraints(pos, stateInfo.currentConstraints))
@@ -74,7 +79,8 @@ abstract class MarkerProcessor<T : MarkerProcessor.StateInfo>(private val produc
         //stateInfo.paragraphBlock == null &&
                 pos.offsetInCurrentLine >= stateInfo.nextConstraints.getCharsEaten(pos.currentLine)
                 && pos.charsToNonWhitespace() != null) {
-            return listOf(ParagraphMarkerBlock(stateInfo.currentConstraints, productionHolder.mark(), interruptsParagraph))
+            return listOf(ParagraphMarkerBlock(stateInfo.currentConstraints, productionHolder, interruptsParagraph,
+                    isSetextUnderlineNext))
         }
 
         return emptyList()
