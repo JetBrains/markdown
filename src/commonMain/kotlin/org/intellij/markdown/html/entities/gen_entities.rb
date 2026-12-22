@@ -29,7 +29,7 @@ chunks = entries.each_slice(256).to_a
 
 puts "    val map: Map<String, Int> = #{(0...chunks.length).map { |i| "map#{i}()" }.join(' + ')}"
 puts
-puts "    val multi: Map<String, String> = mapMulti()"
+puts "    internal val multi: Map<String, String> = mapMulti()"
 
 chunks.each_with_index do |chunk, index|
   puts

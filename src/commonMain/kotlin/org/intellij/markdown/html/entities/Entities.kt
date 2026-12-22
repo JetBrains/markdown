@@ -8,7 +8,7 @@ package org.intellij.markdown.html.entities
 object Entities {
     val map: Map<String, Int> = map0() + map1() + map2() + map3() + map4() + map5() + map6() + map7() + map8()
 
-    val multi: Map<String, String> = mapMulti()
+    internal val multi: Map<String, String> = mapMulti()
 
     private fun map0(): Map<String, Int> = hashMapOf(
 "&Aacute;" to 193,
