@@ -163,25 +163,13 @@ open class CommonMarkFlavourDescriptor(protected val useSafeLinks: Boolean = tru
             },
 
             MarkdownElementTypes.PARAGRAPH to object : TrimmingInlineHolderProvider() {
-                override fun childrenToRender(node: ASTNode): List<ASTNode> {
-                    val children = super.childrenToRender(node)
-                    if (children.none { it.type == MarkdownTokenTypes.EOL }) {
-                        return children
+                override fun processNode(visitor: HtmlGenerator.HtmlGeneratingVisitor, text: String, node: ASTNode) {
+                    visitor.enterParagraphContent()
+                    try {
+                        super.processNode(visitor, text, node)
+                    } finally {
+                        visitor.exitParagraphContent()
                     }
-
-                    // A continuation line keeps the indentation it was written with in the tree, because the
-                    // tree maps onto the source. That indentation is not part of the paragraph's text
-                    // (CommonMark 5.3, examples 40, 192 and 193), so it is dropped from the rendered HTML.
-                    val result = ArrayList<ASTNode>(children.size)
-                    var afterEol = false
-                    for (child in children) {
-                        if (afterEol && child.type == MarkdownTokenTypes.WHITE_SPACE) {
-                            continue
-                        }
-                        result.add(child)
-                        afterEol = child.type == MarkdownTokenTypes.EOL
-                    }
-                    return result
                 }
 
                 override fun openTag(visitor: HtmlGenerator.HtmlGeneratingVisitor, text: String, node: ASTNode) {

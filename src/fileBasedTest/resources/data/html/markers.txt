@@ -8,7 +8,7 @@ Some text with <em>emph</em>
 </p>
 <blockquote>
 <p>Some blockquote
- This is not lazy second line
+This is not lazy second line
 This is lazy third line</p>
 </blockquote>
 <ul>

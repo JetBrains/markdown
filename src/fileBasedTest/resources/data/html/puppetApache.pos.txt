@@ -613,7 +613,7 @@
 <code md-src-pos="8354..8372">apache::balancer</code>
 </a>
 : This type will create an apache balancer cluster file inside the conf.d
-  directory.</li>
+directory.</li>
 <li md-src-pos="8477..8569">
 <a href="#apachebalancermember" md-src-pos="8479..8528">
 <code md-src-pos="8480..8504">apache::balancermember</code>
@@ -631,7 +631,7 @@
 <code md-src-pos="8700..8725">apache::fastcgi::server</code>
 </a>
 : Defines one or more external FastCGI servers to handle specific file types. Use this
-  defined type with <code md-src-pos="8855..8868">mod_fastcgi</code>
+defined type with <code md-src-pos="8855..8868">mod_fastcgi</code>
 .</li>
 <li md-src-pos="8870..9029">
 <a href="#apachelisten" md-src-pos="8872..8905">
@@ -640,14 +640,14 @@
 : Adds <code md-src-pos="8912..8920">Listen</code>
  directives to <code md-src-pos="8935..8947">ports.conf</code>
  that define the
-  Apache server's or a virtual host's listening address and port.</li>
+Apache server's or a virtual host's listening address and port.</li>
 <li md-src-pos="9030..9171">
 <a href="#apachemod" md-src-pos="9032..9059">
 <code md-src-pos="9033..9046">apache::mod</code>
 </a>
 : Installs packages for an Apache module that doesn't have a corresponding
-  <code md-src-pos="9136..9164">apache::mod::&lt;MODULE NAME&gt;</code>
- class.</li>
+<code md-src-pos="9136..9164">apache::mod::&lt;MODULE NAME&gt;</code>
+class.</li>
 <li md-src-pos="9172..9259">
 <a href="#apachenamevirtualhost" md-src-pos="9174..9225">
 <code md-src-pos="9175..9200">apache::namevirtualhost</code>
@@ -1331,7 +1331,7 @@ If <code md-src-pos="17063..17070">false</code>
 , Puppet includes only the Apache modules required to make the HTTP daemon work
 on your operating system, and you can declare any other modules separately using the
 <code md-src-pos="17235..17263">apache::mod::&lt;MODULE NAME&gt;</code>
- class or <code md-src-pos="17273..17286">apache::mod</code>
+class or <code md-src-pos="17273..17286">apache::mod</code>
  defined type.<br />
 
 If <code md-src-pos="17310..17316">true</code>
@@ -1473,7 +1473,7 @@ Configures a default SSL virtual host.
 If <code md-src-pos="20520..20526">true</code>
 , Puppet automatically configures the following virtual host using the
 <code md-src-pos="20597..20612">apache::vhost</code>
- defined type:</p>
+defined type:</p>
 <pre><code class="language-puppet" md-src-pos="20627..20874">apache::vhost { 'default-ssl':
   port            =&gt; 443,
   ssl             =&gt; true,
@@ -1589,7 +1589,7 @@ By default, Puppet attempts to manage this group as a resource under the <code m
 
 class, determining the group based on the operating system as detected by the
 <code md-src-pos="22706..22722">apache::params</code>
- class. To prevent the group resource from being created and use a group
+class. To prevent the group resource from being created and use a group
 created by another Puppet module, set the <code md-src-pos="22837..22851">manage_group</code>
  parameter's value to <code md-src-pos="22873..22880">false</code>
 .<br /></p>
@@ -1630,7 +1630,7 @@ Valid options: any sequence of the following alternative values: <code md-src-po
  or <code md-src-pos="23655..23663">Unsafe</code>
 ,
 <code md-src-pos="23665..23684">RegisteredMethods</code>
- or <code md-src-pos="23688..23704">LenientMethods</code>
+or <code md-src-pos="23688..23704">LenientMethods</code>
 , and <code md-src-pos="23710..23720">Allow0.9</code>
  or <code md-src-pos="23724..23736">Require1.0</code>
 .</p>

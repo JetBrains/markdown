@@ -95,6 +95,15 @@ internal class CheckedListItemGeneratingProvider : SimpleTagProvider("li") {
 
     private class SubParagraphGeneratingProvider(val wrapInParagraph: Boolean, val inputHtml: String) :
         InlineHolderGeneratingProvider() {
+        override fun processNode(visitor: HtmlGenerator.HtmlGeneratingVisitor, text: String, node: ASTNode) {
+            visitor.enterParagraphContent()
+            try {
+                super.processNode(visitor, text, node)
+            } finally {
+                visitor.exitParagraphContent()
+            }
+        }
+
         override fun openTag(visitor: HtmlGenerator.HtmlGeneratingVisitor, text: String, node: ASTNode) {
             if (wrapInParagraph) {
                 visitor.consumeTagOpen(node, "p")

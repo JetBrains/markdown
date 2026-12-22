@@ -28,7 +28,7 @@ class CommonMarkListsTest : SpecTest(CommonMarkFlavourDescriptor()) {
     @Test
     fun testOrderedListStartingWithTwoDoesNotInterruptNestedParagraph() = doTest(
         markdown = "- paragraph\n  2) text",
-        html = "<ul>\n<li>paragraph\n  2) text</li>\n</ul>"
+        html = "<ul>\n<li>paragraph\n2) text</li>\n</ul>"
     )
 
     @Test
