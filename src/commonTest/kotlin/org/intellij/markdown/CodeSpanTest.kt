@@ -94,6 +94,24 @@ class CodeSpanTest {
     }
 
     @Test
+    fun testSourcePositionInAttributeOfCustomizer() {
+        val markdown = "\\``foo`\n"
+        // Not in GFM, where the escaped backtick is not part of the code span node
+        for (flavour in listOf(CommonMarkFlavourDescriptor(), SFMFlavourDescriptor())) {
+            val tree = MarkdownParser(flavour).buildMarkdownTreeFromString(markdown)
+            val renderer = HtmlGenerator.DefaultTagRenderer({ node, _, attributes ->
+                attributes + "data-${HtmlGenerator.getSrcPosAttribute(node)}"
+            }, includeSrcPositions = true)
+            val html = HtmlGenerator(markdown, tree, flavour).generateHtml(renderer)
+            assertEquals(
+                "<code data-md-src-pos=\"0..7\" md-src-pos=\"2..7\">",
+                Regex("<code[^>]*>").find(html)?.value,
+                flavour::class.simpleName
+            )
+        }
+    }
+
+    @Test
     fun testCodeSpanDropsIndentationOfNextLine() = doTest(
         markdown = "``\n  foo\n\tbar\n  ``\n",
         html = "<p><code>foo bar</code></p>\n"

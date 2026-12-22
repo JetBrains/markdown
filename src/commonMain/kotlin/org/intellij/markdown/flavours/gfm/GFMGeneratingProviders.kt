@@ -122,9 +122,12 @@ open class TableAwareCodeSpanGeneratingProvider : GeneratingProvider {
         renderCodeSpan(visitor, node, nodes.joinToString(separator = "") { processChild(it, text, isInsideTable) })
     }
 
-    /** From GFM spec: First, line endings are converted to spaces.*/
-    // To keep the ABI compatibility.
-    @Deprecated("TableAwareCodeSpanGeneratingProvider no longer calls it")
+    /**
+     * From GFM spec: First, line endings are converted to spaces.
+     *
+     * For ABI compatibility.
+     */
+    @Deprecated("TableAwareCodeSpanGeneratingProvider no longer calls it. Use replace() instead")
     protected fun CharSequence.replaceNewLines(): CharSequence =
         replace("\\r\\n?|\\n".toRegex(), " ")
 
@@ -135,9 +138,10 @@ open class TableAwareCodeSpanGeneratingProvider : GeneratingProvider {
      * a single space character is removed from the front and back.
      * This allows you to include code that begins or ends with backtick characters,
      * which must be separated by whitespace from the opening or closing backtick strings.
+     *
+     * For ABI compatibility.
      */
-    // To keep the ABI compatibility.
-    @Deprecated("TableAwareCodeSpanGeneratingProvider no longer calls it")
+    @Deprecated("TableAwareCodeSpanGeneratingProvider no longer calls it. Use removeSurrounding(\" \", \" \") instead")
     protected fun CharSequence.trimForCodeSpan(): CharSequence =
         if (isBlank()) this
         else removeSurrounding(" ", " ")
