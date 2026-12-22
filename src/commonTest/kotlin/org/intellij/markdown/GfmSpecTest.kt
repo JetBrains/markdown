@@ -116,7 +116,6 @@ class GfmSpecTest : SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescri
     )
 
     @Test
-    @Ignore
     fun testThematicBreaksExample19() = doTest(
             markdown = "Foo\n    ***\n",
             html = "<p>Foo\n***</p>\n"
@@ -348,7 +347,6 @@ class GfmSpecTest : SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescri
     )
 
     @Test
-    @Ignore
     fun testSetextHeadingsExample57() = doTest(
             markdown = "Foo\n    ---\n",
             html = "<p>Foo\n---</p>\n"
@@ -506,7 +504,6 @@ class GfmSpecTest : SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescri
     )
 
     @Test
-    @Ignore
     fun testIndentedCodeBlocksExample83() = doTest(
             markdown = "Foo\n    bar\n\n",
             html = "<p>Foo\nbar</p>\n"
@@ -657,7 +654,6 @@ class GfmSpecTest : SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescri
     )
 
     @Test
-    @Ignore
     fun testFencedCodeBlocksExample108() = doTest(
             markdown = "``` ```\naaa\n",
             html = "<p><code> </code>\naaa</p>\n"
@@ -1210,7 +1206,6 @@ class GfmSpecTest : SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescri
     )
 
     @Test
-    @Ignore
     fun testTablesExample199() = doTest(
             markdown = "| abc | defghi |\n:-: | -----------:\nbar | baz\n",
             html = "<table>\n<thead>\n<tr>\n<th align=\"center\">abc</th>\n<th align=\"right\">defghi</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td align=\"center\">bar</td>\n<td align=\"right\">baz</td>\n</tr>\n</tbody>\n</table>\n"
@@ -1262,21 +1257,18 @@ class GfmSpecTest : SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescri
     )
 
     @Test
-    @Ignore
     fun testBlockQuotesExample206() = doTest(
             markdown = "> # Foo\n> bar\n> baz\n",
             html = "<blockquote>\n<h1>Foo</h1>\n<p>bar\nbaz</p>\n</blockquote>\n"
     )
 
     @Test
-    @Ignore
     fun testBlockQuotesExample207() = doTest(
             markdown = "># Foo\n>bar\n> baz\n",
             html = "<blockquote>\n<h1>Foo</h1>\n<p>bar\nbaz</p>\n</blockquote>\n"
     )
 
     @Test
-    @Ignore
     fun testBlockQuotesExample208() = doTest(
             markdown = "   > # Foo\n   > bar\n > baz\n",
             html = "<blockquote>\n<h1>Foo</h1>\n<p>bar\nbaz</p>\n</blockquote>\n"
@@ -1295,7 +1287,6 @@ class GfmSpecTest : SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescri
     )
 
     @Test
-    @Ignore
     fun testBlockQuotesExample211() = doTest(
             markdown = "> bar\nbaz\n> foo\n",
             html = "<blockquote>\n<p>bar\nbaz\nfoo</p>\n</blockquote>\n"
@@ -1326,7 +1317,6 @@ class GfmSpecTest : SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescri
     )
 
     @Test
-    @Ignore
     fun testBlockQuotesExample216() = doTest(
             markdown = "> foo\n    - bar\n",
             html = "<blockquote>\n<p>foo\n- bar</p>\n</blockquote>\n"
@@ -1357,7 +1347,6 @@ class GfmSpecTest : SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescri
     )
 
     @Test
-    @Ignore
     fun testBlockQuotesExample221() = doTest(
             markdown = "> foo\n> bar\n",
             html = "<blockquote>\n<p>foo\nbar</p>\n</blockquote>\n"
@@ -1406,7 +1395,6 @@ class GfmSpecTest : SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescri
     )
 
     @Test
-    @Ignore
     fun testBlockQuotesExample229() = doTest(
             markdown = ">>> foo\n> bar\n>>baz\n",
             html = "<blockquote>\n<blockquote>\n<blockquote>\n<p>foo\nbar\nbaz</p>\n</blockquote>\n</blockquote>\n</blockquote>\n"
@@ -1425,7 +1413,6 @@ class GfmSpecTest : SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescri
     )
 
     @Test
-    @Ignore
     fun testListItemsExample232() = doTest(
             markdown = "1.  A paragraph\n    with two lines.\n\n        indented code\n\n    > A block quote.\n",
             html = "<ol>\n<li>\n<p>A paragraph\nwith two lines.</p>\n<pre><code>indented code\n</code></pre>\n<blockquote>\n<p>A block quote.</p>\n</blockquote>\n</li>\n</ol>\n"
@@ -1613,28 +1600,24 @@ class GfmSpecTest : SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescri
     )
 
     @Test
-    @Ignore
     fun testListItemsExample263() = doTest(
             markdown = "foo\n*\n\nfoo\n1.\n",
             html = "<p>foo\n*</p>\n<p>foo\n1.</p>\n"
     )
 
     @Test
-    @Ignore
     fun testListItemsExample264() = doTest(
             markdown = " 1.  A paragraph\n     with two lines.\n\n         indented code\n\n     > A block quote.\n",
             html = "<ol>\n<li>\n<p>A paragraph\nwith two lines.</p>\n<pre><code>indented code\n</code></pre>\n<blockquote>\n<p>A block quote.</p>\n</blockquote>\n</li>\n</ol>\n"
     )
 
     @Test
-    @Ignore
     fun testListItemsExample265() = doTest(
             markdown = "  1.  A paragraph\n      with two lines.\n\n          indented code\n\n      > A block quote.\n",
             html = "<ol>\n<li>\n<p>A paragraph\nwith two lines.</p>\n<pre><code>indented code\n</code></pre>\n<blockquote>\n<p>A block quote.</p>\n</blockquote>\n</li>\n</ol>\n"
     )
 
     @Test
-    @Ignore
     fun testListItemsExample266() = doTest(
             markdown = "   1.  A paragraph\n       with two lines.\n\n           indented code\n\n       > A block quote.\n",
             html = "<ol>\n<li>\n<p>A paragraph\nwith two lines.</p>\n<pre><code>indented code\n</code></pre>\n<blockquote>\n<p>A block quote.</p>\n</blockquote>\n</li>\n</ol>\n"
@@ -1653,7 +1636,6 @@ class GfmSpecTest : SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescri
     )
 
     @Test
-    @Ignore
     fun testListItemsExample269() = doTest(
             markdown = "  1.  A paragraph\n    with two lines.\n",
             html = "<ol>\n<li>A paragraph\nwith two lines.</li>\n</ol>\n"
@@ -1666,7 +1648,6 @@ class GfmSpecTest : SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescri
     )
 
     @Test
-    @Ignore
     fun testListItemsExample271() = doTest(
             markdown = "> 1. > Blockquote\n> continued here.\n",
             html = "<blockquote>\n<ol>\n<li>\n<blockquote>\n<p>Blockquote\ncontinued here.</p>\n</blockquote>\n</li>\n</ol>\n</blockquote>\n"
@@ -1734,7 +1715,6 @@ class GfmSpecTest : SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescri
     )
 
     @Test
-    @Ignore
     fun testListsExample284() = doTest(
             markdown = "The number of windows in my house is\n14.  The number of doors is 6.\n",
             html = "<p>The number of windows in my house is\n14.  The number of doors is 6.</p>\n"
@@ -1783,7 +1763,6 @@ class GfmSpecTest : SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescri
     )
 
     @Test
-    @Ignore
     fun testListsExample292() = doTest(
             markdown = "- a\n - b\n  - c\n   - d\n    - e\n",
             html = "<ul>\n<li>a</li>\n<li>b</li>\n<li>c</li>\n<li>d\n- e</li>\n</ul>\n"
@@ -2291,7 +2270,6 @@ class GfmSpecTest : SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescri
     )
 
     @Test
-    @Ignore
     fun testEmphasisAndStrongEmphasisExample376() = doTest(
             markdown = "*foo bar\n*\n",
             html = "<p>*foo bar\n*</p>\n"
@@ -3428,7 +3406,6 @@ class GfmSpecTest : SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescri
     )
 
     @Test
-    @Ignore
     fun testLinksExample560() = doTest(
             markdown = "[\n ]\n\n[\n ]: /uri\n",
             html = "<p>[\n]</p>\n<p>[\n]: /uri</p>\n"
@@ -3846,7 +3823,6 @@ class GfmSpecTest : SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescri
     )
 
     @Test
-    @Ignore
     fun testAutolinksExample627() = doTest(
             markdown = "www.commonmark.org/he<lp\n",
             html = "<p><a href=\"http://www.commonmark.org/he\">www.commonmark.org/he</a>&lt;lp</p>\n"
@@ -4036,14 +4012,12 @@ class GfmSpecTest : SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescri
     )
 
     @Test
-    @Ignore
     fun testHardLineBreaksExample657() = doTest(
             markdown = "foo  \n     bar\n",
             html = "<p>foo<br />\nbar</p>\n"
     )
 
     @Test
-    @Ignore
     fun testHardLineBreaksExample658() = doTest(
             markdown = "foo\\\n     bar\n",
             html = "<p>foo<br />\nbar</p>\n"
@@ -4062,14 +4036,12 @@ class GfmSpecTest : SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescri
     )
 
     @Test
-    @Ignore
     fun testHardLineBreaksExample661() = doTest(
             markdown = "`code  \nspan`\n",
             html = "<p><code>code   span</code></p>\n"
     )
 
     @Test
-    @Ignore
     fun testHardLineBreaksExample662() = doTest(
             markdown = "`code\\\nspan`\n",
             html = "<p><code>code\\ span</code></p>\n"
