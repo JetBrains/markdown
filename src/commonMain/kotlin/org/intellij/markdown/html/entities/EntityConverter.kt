@@ -32,7 +32,9 @@ object EntityConverter {
                     // They cannot be represented in [Entities.map], which holds one code point.
                     val expansion = if (processEntities && g[1] != null) Entities.multi[match.value] else null
                     if (expansion != null) {
-                        return@replace expansion
+                        // The expansion is escaped like any other text. `&nvlt;` is `<` followed by a combining
+                        // character, and its `<` must not reach the HTML raw.
+                        return@replace expansion.map { replacements[it] ?: it.toString() }.joinToString("")
                     }
 
                     val code = if (!processEntities) {

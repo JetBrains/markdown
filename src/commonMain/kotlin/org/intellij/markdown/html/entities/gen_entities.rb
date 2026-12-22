@@ -45,6 +45,11 @@ puts
 puts "    private fun mapMulti(): Map<String, String> = hashMapOf("
 multi.each_with_index do |(key, codepoints), index|
   puts ',' unless index.zero?
+  # Kotlin reads \uXXXX as exactly four hex digits, so a code point above U+FFFF would be cut short with no
+  # error. None of the references in the list needs one today; fail rather than generate a wrong string.
+  codepoints.each do |codepoint|
+    raise "#{key}: U+#{format('%04X', codepoint)} needs a surrogate pair" if codepoint > 0xFFFF
+  end
   print "\"#{key}\" to \"#{codepoints.map { |codepoint| format('\\u%04X', codepoint) }.join}\""
 end
 puts ")"
