@@ -3,6 +3,7 @@
 ## [Unreleased]
 - Render reference links correctly when generating HTML from a `StreamingMarkdownFile` root
 - Keep the document length in sync with the tree during cancellation checks and reject recursive appends to the same streaming file
+- Drop the indentation of paragraph continuation lines from the rendered HTML (CommonMark examples 40, 192 and 193)
 - Decode a named character reference that expands to more than one code point, such as `&ngE;`, as the whole expansion instead of its first code point
 - Decode character references above U+FFFF, such as `&#x1F600;` or `&Afr;`, to the right character instead of a truncated one, and replace `&#0;`, surrogates and out of range numeric references with U+FFFD as required by CommonMark
 - Parse an ATX heading followed by `---` or `===` as a heading, not as setext content (IJPL-94630)

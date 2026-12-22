@@ -30,7 +30,6 @@ HTML(Some blockquote)
 HTML(
 )
 HTML()
-HTML( )
 HTML(This is not lazy second line)
 HTML(
 )

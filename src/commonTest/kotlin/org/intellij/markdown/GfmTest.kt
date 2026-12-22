@@ -21,14 +21,15 @@ class GfmTest: SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescriptor(
     @Test
     fun testNonOneOrderedMarkersStayInParagraph() {
         for (marker in listOf("0.", "2.", "2)", "123456789)", "   2)")) {
-            doTest(markdown = "paragraph\n$marker text", html = "<p>paragraph\n$marker text</p>")
+            // The indentation of a continuation line is not part of the paragraph text.
+            doTest(markdown = "paragraph\n$marker text", html = "<p>paragraph\n${marker.trimStart()} text</p>")
         }
     }
 
     @Test
     fun testOrderedListStartingWithTwoDoesNotInterruptNestedParagraph() = doTest(
         markdown = "- paragraph\n  2) text",
-        html = "<ul>\n<li>paragraph\n  2) text</li>\n</ul>"
+        html = "<ul>\n<li>paragraph\n2) text</li>\n</ul>"
     )
 
     @Test
