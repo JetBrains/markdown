@@ -94,6 +94,24 @@ class CodeSpanTest {
     }
 
     @Test
+    fun testCodeSpanDropsIndentationOfNextLine() = doTest(
+        markdown = "``\n  foo\n\tbar\n  ``\n",
+        html = "<p><code>foo bar</code></p>\n"
+    )
+
+    @Test
+    fun testCodeSpanInListItemDropsIndentationOfNextLine() = doTest(
+        markdown = "- ``\n  foo\n  ``\n",
+        html = "<ul>\n<li><code>foo</code></li>\n</ul>\n"
+    )
+
+    @Test
+    fun testCodeSpanInBlockQuoteDropsIndentationOfNextLine() = doTest(
+        markdown = "> `foo\n>   bar`\n",
+        html = "<blockquote>\n<p><code>foo bar</code></p>\n</blockquote>\n"
+    )
+
+    @Test
     fun testCodeSpanKeepsOneSidedSpace() = doTest(
         markdown = "pass the option` --system` to it\n",
         html = "<p>pass the option<code> --system</code> to it</p>\n"

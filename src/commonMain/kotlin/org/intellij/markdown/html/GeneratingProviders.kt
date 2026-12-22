@@ -108,8 +108,9 @@ class CodeSpanGeneratingProvider: GeneratingProvider {
     }
 }
 
-// The parser replaces CRLF and CR, but the HTML generator reads the text that was passed in, which can still have them
-private val CODE_SPAN_LINE_ENDING_REGEX = Regex("\\r\\n?|\\n")
+// The parser replaces CRLF and CR, but the HTML generator reads the text that was passed in, which can still have them.
+// The indentation of the next line is not part of the content of a paragraph, so it goes too
+private val CODE_SPAN_LINE_ENDING_REGEX = Regex("(?:\\r\\n?|\\n)[ \\t]*")
 
 /**
  * Renders the code span [node], whose text between the opening and closing backticks is [content].
