@@ -3223,14 +3223,12 @@ class GfmSpecTest : SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescri
     )
 
     @Test
-    @Ignore
     fun testLinksExample526() = doTest(
             markdown = "[foo [bar](/uri)](/uri)\n",
             html = "<p>[foo <a href=\"/uri\">bar</a>](/uri)</p>\n"
     )
 
     @Test
-    @Ignore
     fun testLinksExample527() = doTest(
             markdown = "[foo *[bar [baz](/uri)](/uri)*](/uri)\n",
             html = "<p>[foo <em>[bar <a href=\"/uri\">baz</a>](/uri)</em>](/uri)</p>\n"
@@ -3312,14 +3310,12 @@ class GfmSpecTest : SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescri
     )
 
     @Test
-    @Ignore
     fun testLinksExample540() = doTest(
             markdown = "[foo [bar](/uri)][ref]\n\n[ref]: /uri\n",
             html = "<p>[foo <a href=\"/uri\">bar</a>]<a href=\"/uri\">ref</a></p>\n"
     )
 
     @Test
-    @Ignore
     fun testLinksExample541() = doTest(
             markdown = "[foo *bar [baz][ref]*][ref]\n\n[ref]: /uri\n",
             html = "<p>[foo <em>bar <a href=\"/uri\">baz</a></em>]<a href=\"/uri\">ref</a></p>\n"

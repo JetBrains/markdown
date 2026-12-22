@@ -9,7 +9,6 @@ import org.intellij.markdown.parser.constraints.MarkdownConstraints
 import org.intellij.markdown.parser.constraints.getCharsEaten
 import org.intellij.markdown.parser.markerblocks.MarkerBlock
 import org.intellij.markdown.parser.markerblocks.MarkerBlockImpl
-import org.intellij.markdown.parser.sequentialparsers.SequentialParser
 
 class SetextHeaderMarkerBlock(myConstraints: MarkdownConstraints,
                               private val productionHolder: ProductionHolder)
@@ -61,8 +60,7 @@ class SetextHeaderMarkerBlock(myConstraints: MarkdownConstraints,
             MarkdownTokenTypes.SETEXT_1
 
         contentMarker.done(MarkdownTokenTypes.SETEXT_CONTENT)
-        productionHolder.addProduction(listOf(SequentialParser.Node(
-                setextMarkerStartOffset..pos.nextLineOrEofOffset, markerNodeType)))
+        productionHolder.addNode(setextMarkerStartOffset..pos.nextLineOrEofOffset, markerNodeType)
         scheduleProcessingResult(pos.nextLineOrEofOffset, MarkerBlock.ProcessingResult.DEFAULT)
         return MarkerBlock.ProcessingResult.CANCEL
     }

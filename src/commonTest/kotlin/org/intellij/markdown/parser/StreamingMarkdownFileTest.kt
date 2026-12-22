@@ -163,15 +163,72 @@ class StreamingMarkdownFileTest {
     }
 
     @Test
-    fun appendPropagatesCancellation() {
+    fun cancellationCheckSeesTheLastCompletedDocument() {
+        lateinit var file: StreamingMarkdownFile
+        var cancel = false
+        file = EmptyStreamingMarkdownFile(GFMFlavourDescriptor(), CancellationToken {
+            if (cancel) {
+                assertEquals(file.children.last().endOffset, file.endOffset)
+                throw TestCancellationException()
+            }
+        })
+        file.append("# heading\n\nhello")
+        cancel = true
+        assertFailsWith<TestCancellationException> { file.append(" world") }
+    }
+
+    @Test
+    fun nestedAppendCannotCommitACancelledChunk() {
+        lateinit var file: StreamingMarkdownFile
+        var cancel = false
+        file = EmptyStreamingMarkdownFile(GFMFlavourDescriptor(), CancellationToken {
+            if (cancel) {
+                cancel = false
+                assertFailsWith<IllegalStateException> { file.append(" nested") }
+                throw TestCancellationException()
+            }
+        })
+        file.append("hello")
+        val original = file.children.single()
+        cancel = true
+        assertFailsWith<TestCancellationException> { file.append(" world") }
+        assertSame(original, file.children.single())
+        file.append(" world")
+        assertEquals("hello world".length, file.children.single().endOffset)
+    }
+
+    @Test
+    fun cancelledAppendLeavesFileUnchanged() {
+        var cancel = false
         val file = EmptyStreamingMarkdownFile(
             GFMFlavourDescriptor(),
-            CancellationToken { throw TestCancellationException() },
+            CancellationToken { if (cancel) throw TestCancellationException() },
         )
+        val initial = "# heading\n\nhello"
+        val chunk = "\n---"
 
-        assertFailsWith<TestCancellationException> {
-            file.append("# heading\n\nparagraph\n\n- item\n")
-        }
+        file.append(initial)
+        val heading = file.stableChildren.first()
+        val paragraph = file.unstableTail.single()
+
+        cancel = true
+        assertFailsWith<TestCancellationException> { file.append(chunk) }
+
+        assertEquals(initial.length, file.endOffset)
+        assertSame(heading, file.stableChildren.first())
+        assertSame(paragraph, file.unstableTail.single())
+
+        cancel = false
+        file.append(chunk)
+
+        val text: CharSequence = initial + chunk
+        val expected = MarkdownParser(GFMFlavourDescriptor(), cancellationToken = CancellationToken.NonCancellable)
+            .buildMarkdownTreeFromString(text)
+        assertEquals(expected.endOffset, file.endOffset)
+        assertEquals(
+            expected.children.map { Triple(it.type, it.startOffset, it.endOffset) },
+            file.children.map { Triple(it.type, it.startOffset, it.endOffset) }
+        )
     }
 
     @Test

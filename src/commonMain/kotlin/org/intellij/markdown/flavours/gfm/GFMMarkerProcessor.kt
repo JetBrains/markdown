@@ -13,7 +13,6 @@ import org.intellij.markdown.parser.constraints.MarkdownConstraints
 import org.intellij.markdown.parser.constraints.getCharsEaten
 import org.intellij.markdown.parser.markerblocks.MarkerBlockProvider
 import org.intellij.markdown.parser.markerblocks.providers.BlockQuoteProvider
-import org.intellij.markdown.parser.sequentialparsers.SequentialParser
 import kotlin.math.min
 
 class GFMMarkerProcessor(
@@ -66,10 +65,8 @@ class GFMMarkerProcessor(
         val endOffset = min(pos.offset - pos.offsetInCurrentLine + constraints.getCharsEaten(pos.currentLine),
                 pos.nextLineOrEofOffset)
 
-        productionHolder.addProduction(listOf(
-                SequentialParser.Node(pos.offset..middleOffset, type),
-                SequentialParser.Node(middleOffset..endOffset, GFMTokenTypes.CHECK_BOX)
-        ))
+        productionHolder.addNode(pos.offset..middleOffset, type)
+        productionHolder.addNode(middleOffset..endOffset, GFMTokenTypes.CHECK_BOX)
     }
 
     object Factory : MarkerProcessorFactory {

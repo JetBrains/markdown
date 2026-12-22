@@ -176,6 +176,12 @@ class GfmTest: SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescriptor(
     )
 
     @Test
+    fun testDollarSignsInCodeDoNotAffectSurroundingMarkup() = doTest(
+        markdown = "[one](url) `$1+2$` **two**",
+        html = "<p><a href=\"url\">one</a> <code>$1+2$</code> <strong>two</strong></p>"
+    )
+
+    @Test
     fun testMathIsNotParsedInsideLinkText() = doTest(
         markdown = "[$1+2$](https://example.com)",
         html = "<p><a href=\"https://example.com\">$1+2$</a></p>"

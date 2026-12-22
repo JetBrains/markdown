@@ -11,7 +11,6 @@ import org.intellij.markdown.parser.constraints.getCharsEaten
 import org.intellij.markdown.parser.markerblocks.MarkdownParserUtil
 import org.intellij.markdown.parser.markerblocks.MarkerBlock
 import org.intellij.markdown.parser.markerblocks.MarkerBlockImpl
-import org.intellij.markdown.parser.sequentialparsers.SequentialParser
 
 class HtmlBlockMarkerBlock(myConstraints: MarkdownConstraints,
                            private val productionHolder: ProductionHolder,
@@ -19,8 +18,10 @@ class HtmlBlockMarkerBlock(myConstraints: MarkdownConstraints,
                            startPosition: LookaheadText.Position)
 : MarkerBlockImpl(myConstraints, productionHolder.mark()) {
     init {
-        productionHolder.addProduction(listOf(SequentialParser.Node(
-                startPosition.offset..startPosition.nextLineOrEofOffset, MarkdownTokenTypes.HTML_BLOCK_CONTENT)))
+        productionHolder.addNode(
+                startPosition.offset..startPosition.nextLineOrEofOffset,
+                MarkdownTokenTypes.HTML_BLOCK_CONTENT
+        )
     }
 
     override fun allowsSubBlocks(): Boolean = false
@@ -50,9 +51,10 @@ class HtmlBlockMarkerBlock(myConstraints: MarkdownConstraints,
         }
 
         if (pos.currentLine.length > nextLineConstraints.getCharsEaten(pos.currentLine)) {
-            productionHolder.addProduction(listOf(SequentialParser.Node(
+            productionHolder.addNode(
                     pos.offset + 1 + nextLineConstraints.getCharsEaten(pos.currentLine)..pos.nextLineOrEofOffset,
-                    MarkdownTokenTypes.HTML_BLOCK_CONTENT)))
+                    MarkdownTokenTypes.HTML_BLOCK_CONTENT
+            )
         }
 
 

@@ -18,7 +18,8 @@ class LinkMap(private val map: Map<CharSequence, LinkInfo>) {
 
     companion object Builder {
         fun normalizeLabel(label: CharSequence): CharSequence {
-            return SPACES_REGEX.replace(label, " ").lowercase()
+            // Case fold like commonmark.js: lower case first, so that `ẞ` becomes `ß` and then `SS`
+            return SPACES_REGEX.replace(label, " ").lowercase().uppercase()
         }
 
         fun buildLinkMap(root: ASTNode, text: CharSequence): LinkMap {
