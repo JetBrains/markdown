@@ -108,6 +108,7 @@ class CodeSpanGeneratingProvider: GeneratingProvider {
     }
 }
 
+// The parser replaces CRLF and CR, but the HTML generator reads the text that was passed in, which can still have them
 private val CODE_SPAN_LINE_ENDING_REGEX = Regex("\\r\\n?|\\n")
 
 /**
