@@ -139,7 +139,7 @@ open class TableAwareCodeSpanGeneratingProvider : GeneratingProvider {
     // To keep the ABI compatibility.
     @Deprecated("TableAwareCodeSpanGeneratingProvider no longer calls it")
     protected fun CharSequence.trimForCodeSpan(): CharSequence =
-        if (all { it == ' ' }) this
+        if (isBlank()) this
         else removeSurrounding(" ", " ")
 
     protected fun isInsideTable(node: ASTNode): Boolean {

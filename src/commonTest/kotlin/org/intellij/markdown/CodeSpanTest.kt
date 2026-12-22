@@ -3,7 +3,6 @@ package org.intellij.markdown
 import org.intellij.markdown.ast.ASTNode
 import org.intellij.markdown.flavours.commonmark.CommonMarkFlavourDescriptor
 import org.intellij.markdown.flavours.gfm.GFMFlavourDescriptor
-import org.intellij.markdown.flavours.gfm.TableAwareCodeSpanGeneratingProvider
 import org.intellij.markdown.flavours.space.SFMFlavourDescriptor
 import org.intellij.markdown.html.HtmlGenerator
 import org.intellij.markdown.parser.MarkdownParser
@@ -101,14 +100,4 @@ class CodeSpanTest {
         markdown = "`   `\n",
         html = "<p><code>   </code></p>\n"
     )
-
-    @Test
-    fun testDeprecatedTrimForCodeSpan() {
-        val provider = object : TableAwareCodeSpanGeneratingProvider() {
-            @Suppress("DEPRECATION")
-            fun trim(content: String) = content.trimForCodeSpan().toString()
-        }
-        assertEquals("\t", provider.trim(" \t "))
-        assertEquals("   ", provider.trim("   "))
-    }
 }
