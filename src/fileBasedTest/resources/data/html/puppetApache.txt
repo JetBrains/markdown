@@ -647,7 +647,7 @@ Apache server's or a virtual host's listening address and port.</li>
 </a>
 : Installs packages for an Apache module that doesn't have a corresponding
 <code>apache::mod::&lt;MODULE NAME&gt;</code>
-class.</li>
+ class.</li>
 <li>
 <a href="#apachenamevirtualhost">
 <code>apache::namevirtualhost</code>
@@ -1330,7 +1330,7 @@ If <code>false</code>
 , Puppet includes only the Apache modules required to make the HTTP daemon work
 on your operating system, and you can declare any other modules separately using the
 <code>apache::mod::&lt;MODULE NAME&gt;</code>
-class or <code>apache::mod</code>
+ class or <code>apache::mod</code>
  defined type.<br />
 
 If <code>true</code>
@@ -1472,7 +1472,7 @@ Configures a default SSL virtual host.
 If <code>true</code>
 , Puppet automatically configures the following virtual host using the
 <code>apache::vhost</code>
-defined type:</p>
+ defined type:</p>
 <pre><code class="language-puppet">apache::vhost { 'default-ssl':
   port            =&gt; 443,
   ssl             =&gt; true,
@@ -1588,7 +1588,7 @@ By default, Puppet attempts to manage this group as a resource under the <code>a
 
 class, determining the group based on the operating system as detected by the
 <code>apache::params</code>
-class. To prevent the group resource from being created and use a group
+ class. To prevent the group resource from being created and use a group
 created by another Puppet module, set the <code>manage_group</code>
  parameter's value to <code>false</code>
 .<br /></p>
@@ -1629,7 +1629,7 @@ Valid options: any sequence of the following alternative values: <code>Strict</c
  or <code>Unsafe</code>
 ,
 <code>RegisteredMethods</code>
-or <code>LenientMethods</code>
+ or <code>LenientMethods</code>
 , and <code>Allow0.9</code>
  or <code>Require1.0</code>
 .</p>

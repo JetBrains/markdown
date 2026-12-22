@@ -74,6 +74,13 @@ class HtmlGenerator(private val markdownText: String,
         override fun visitNode(node: ASTNode) {
             providers[node.type]?.processNode(this, markdownText, node)
                     ?: node.acceptChildren(this)
+
+            // A code span, an image, an autolink, inline math or an inline element writes its output through its
+            // own provider, so its leaves are not the last thing the visitor saw. Whatever it ends with, the
+            // space that follows it is part of the text and not the indentation of a continuation line.
+            if (paragraphContentDepth > 0) {
+                afterParagraphEol = false
+            }
         }
 
         fun visitLeaf(node: ASTNode) {
