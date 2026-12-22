@@ -1,7 +1,6 @@
 package org.intellij.markdown.html
 
 import org.intellij.markdown.IElementType
-import org.intellij.markdown.MarkdownElementTypes
 import org.intellij.markdown.MarkdownTokenTypes
 import org.intellij.markdown.ast.ASTNode
 import org.intellij.markdown.ast.acceptChildren
@@ -61,6 +60,15 @@ class HtmlGenerator(private val markdownText: String,
             htmlString.append(tagRenderer.openTag(node, tagName, *attributes, autoClose = autoClose))
         }
 
+        /**
+         * Opens a tag that starts at [srcStartOffset], after the start of [node].
+         * A [TagRenderer] only gets the node, so the start of the source range is corrected in the tag that it returns.
+         */
+        internal fun consumeTagOpen(node: ASTNode, tagName: CharSequence, srcStartOffset: Int) {
+            val tag = tagRenderer.openTag(node, tagName).toString()
+            htmlString.append(tag.replace("$SRC_ATTRIBUTE_NAME=\"${node.startOffset}..", "$SRC_ATTRIBUTE_NAME=\"$srcStartOffset.."))
+        }
+
         fun consumeTagClose(tagName: CharSequence) {
             htmlString.append(tagRenderer.closeTag(tagName))
         }
@@ -118,17 +126,8 @@ class HtmlGenerator(private val markdownText: String,
             return EntityConverter.replaceEntities(node.getTextInNode(text), replaceEscapesAndEntities, replaceEscapesAndEntities)
         }
 
-        /**
-         * Returns the attribute with the source range of the tag that [node] is rendered to.
-         *
-         * It is the range of the node, except for a code span that starts with an escaped backtick, such as
-         * ``` \``foo` ```: that backtick is rendered before the tag, so the range starts after it.
-         */
         fun getSrcPosAttribute(node: ASTNode): CharSequence {
-            val startsWithEscapedBacktick = node.type == MarkdownElementTypes.CODE_SPAN
-                    && node.children.firstOrNull()?.type == MarkdownTokenTypes.ESCAPED_BACKTICKS
-            val startOffset = if (startsWithEscapedBacktick) node.startOffset + "\\`".length else node.startOffset
-            return "$SRC_ATTRIBUTE_NAME=\"$startOffset..${node.endOffset}\""
+            return "$SRC_ATTRIBUTE_NAME=\"${node.startOffset}..${node.endOffset}\""
         }
 
         fun trimIndents(text: CharSequence, indent: Int): CharSequence {

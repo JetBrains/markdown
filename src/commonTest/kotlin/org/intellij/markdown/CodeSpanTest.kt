@@ -5,6 +5,8 @@ import org.intellij.markdown.flavours.commonmark.CommonMarkFlavourDescriptor
 import org.intellij.markdown.flavours.gfm.GFMFlavourDescriptor
 import org.intellij.markdown.flavours.space.SFMFlavourDescriptor
 import org.intellij.markdown.html.HtmlGenerator
+import org.intellij.markdown.html.SimpleTagProvider
+import org.intellij.markdown.parser.LinkMap
 import org.intellij.markdown.parser.MarkdownParser
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -58,6 +60,20 @@ class CodeSpanTest {
                 html,
                 flavour::class.simpleName
             )
+        }
+    }
+
+    @Test
+    fun testSourcePositionInCustomProviderThatRendersWholeCodeSpan() {
+        val markdown = "\\``foo`\n"
+        // Not in GFM, where the escaped backtick is not part of the code span node
+        for (flavour in listOf(CommonMarkFlavourDescriptor(), SFMFlavourDescriptor())) {
+            val tree = MarkdownParser(flavour).buildMarkdownTreeFromString(markdown)
+            val providers = flavour.createHtmlGeneratingProviders(LinkMap.buildLinkMap(tree, markdown), null) +
+                    (MarkdownElementTypes.CODE_SPAN to SimpleTagProvider("span"))
+            val html = HtmlGenerator(markdown, tree, providers, includeSrcPositions = true).generateHtml()
+            // Here the escaped backtick is inside the tag, so the tag has the source range of the whole node
+            assertEquals("<span md-src-pos=\"0..7\">", Regex("<span[^>]*>").find(html)?.value, flavour::class.simpleName)
         }
     }
 
