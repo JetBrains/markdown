@@ -62,4 +62,22 @@ class CodeSpanTest {
         markdown = "pass the option` --system` to it\n",
         html = "<p>pass the option<code> --system</code> to it</p>\n"
     )
+
+    @Test
+    fun testCodeSpanWithTabBetweenSpaces() = doTest(
+        markdown = "` \t `\n",
+        html = "<p><code>\t</code></p>\n"
+    )
+
+    @Test
+    fun testCodeSpanWithNoBreakSpaceBetweenSpaces() = doTest(
+        markdown = "` \u00a0 `\n",
+        html = "<p><code>\u00a0</code></p>\n"
+    )
+
+    @Test
+    fun testCodeSpanWithOnlySpaces() = doTest(
+        markdown = "`   `\n",
+        html = "<p><code>   </code></p>\n"
+    )
 }

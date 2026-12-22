@@ -120,7 +120,8 @@ internal fun renderCodeSpan(visitor: HtmlGenerator.HtmlGeneratingVisitor, node: 
     val output = "$content$closingBackslash".replace(CODE_SPAN_LINE_ENDING_REGEX, " ")
     // From the CommonMark spec: if the code span content both begins and ends with a space,
     // but does not consist entirely of spaces, a single space is removed from the front and back.
-    val trimmed = if (output.isBlank()) output else output.removeSurrounding(" ", " ")
+    // Tabs, no-break spaces and other whitespace do not count as spaces here.
+    val trimmed = if (output.all { it == ' ' }) output else output.removeSurrounding(" ", " ")
     var tagNode = node
     // An opening `\`` starts with an escaped, literal backtick that is not part of the code span:
     // it goes before <code>, and the source range of <code> starts after the backslash and that backtick
