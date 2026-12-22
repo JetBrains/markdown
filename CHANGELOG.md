@@ -27,6 +27,7 @@
 - Leave `StreamingMarkdownFile` unchanged when `append` is cancelled so the chunk can be retried (#274)
 - Accept CRLF and bare CR line endings in `MarkdownParser#parse` and `StreamingMarkdownFile`; AST offsets still refer to the text that was passed in (#49)
 - Render CommonMark code spans as the spec requires: keep a trailing backslash, as in `` `C:\` ``, keep the literal backtick of ``` \``foo` ```, turn line endings into spaces, and strip only one space from each side when the content both begins and ends with a space; the Space flavour (`SFMFlavourDescriptor`) now also keeps that backslash and backtick, and the GFM and Space flavours now also strip these spaces around whitespace such as a tab or a no-break space
+- Deprecate `replaceNewLines` and `trimForCodeSpan` in `TableAwareCodeSpanGeneratingProvider`, which no longer calls them
 
 ## [0.7.18]
 
