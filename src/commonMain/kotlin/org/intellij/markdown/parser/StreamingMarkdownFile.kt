@@ -5,6 +5,7 @@ import org.intellij.markdown.MarkdownElementTypes.MARKDOWN_FILE
 import org.intellij.markdown.ast.ASTNode
 import org.intellij.markdown.flavours.MarkdownFlavourDescriptor
 import org.intellij.markdown.flavours.gfm.GFMFlavourDescriptor
+import org.intellij.markdown.parser.sequentialparsers.SequentialParser
 
 /**
  * Mutable AST node that accept appending chunks.
@@ -75,11 +76,29 @@ fun EmptyStreamingMarkdownFile(
     flavour: MarkdownFlavourDescriptor,
     cancellationToken: CancellationToken,
 ): StreamingMarkdownFile = StreamingMarkdownFileImpl(
-    MarkdownParser(flavour, cancellationToken = cancellationToken)
+    MarkdownParser(flavour, cancellationToken = cancellationToken),
+    // A custom flavour can change its inline rules between calls.
+    if (flavour::class == GFMFlavourDescriptor::class) StreamingTableCells() else null
 )
+
+// As long as the buffer only grows, a CELL at the same start and end has the same
+// text and lexer state. Keep only token ranges and types, never parented AST nodes.
+internal class StreamingTableCells {
+    private var cells: MutableMap<IntRange, List<SequentialParser.Node>>? = null
+
+    fun reset() {
+        cells = null
+    }
+
+    inline fun getOrParse(start: Int, end: Int, parse: () -> List<SequentialParser.Node>): List<SequentialParser.Node> {
+        val cache = cells ?: HashMap<IntRange, List<SequentialParser.Node>>().also { cells = it }
+        return cache.getOrPut(start until end, parse)
+    }
+}
 
 private class StreamingMarkdownFileImpl(
     private val parser: MarkdownParser,
+    private val tableCells: StreamingTableCells?,
 ) : StreamingMarkdownFile {
     // FIXME: use backing fields feature with Kotlin 2.3.0
     private val stableChildrenBacking = mutableListOf<ASTNode>()
@@ -114,9 +133,11 @@ private class StreamingMarkdownFileImpl(
                 MARKDOWN_FILE,
                 unstableText,
                 parseInlines = true,
-                baseOffset = stableTextLength
+                baseOffset = stableTextLength,
+                tableCells = tableCells
             )
         } catch (e: Throwable) {
+            tableCells?.reset()
             unstableText.setLength(previousLength)
             throw e
         } finally {
@@ -125,6 +146,7 @@ private class StreamingMarkdownFileImpl(
 
         val stableBoundary = unstableStartOffset - stableTextLength
         if (stableBoundary > 0) {
+            tableCells?.reset()
             val newStableChildren = unstableTree.children
                 .filter { it.endOffset <= stableTextLength + stableBoundary }
             stableChildrenBacking.addAll(newStableChildren)

@@ -7,6 +7,7 @@ import org.intellij.markdown.flavours.gfm.GFMFlavourDescriptor
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
@@ -244,6 +245,32 @@ class StreamingMarkdownFileTest {
             expected.children.map { Triple(it.type, it.startOffset, it.endOffset) },
             file.children.map { Triple(it.type, it.startOffset, it.endOffset) }
         )
+    }
+
+    @Test
+    fun cancelledTableRowCanBeReplacedWithDifferentMarkup() {
+        val initial = "| a | b |\n| --- | --- |\n| one | two |\n"
+        val chunk = "| **x** | end |\n"
+        // Cancel at the last check, after the new row's inline content has been parsed.
+        var checks = 0
+        val probe = EmptyStreamingMarkdownFile(GFMFlavourDescriptor(), CancellationToken { checks++ })
+        probe.append(initial)
+        checks = 0
+        probe.append(chunk)
+
+        var remaining = 0
+        val file = EmptyStreamingMarkdownFile(GFMFlavourDescriptor(), CancellationToken {
+            if (--remaining == 0) throw TestCancellationException()
+        })
+        file.append(initial)
+        val table = file.children.first()
+        remaining = checks
+        assertFailsWith<TestCancellationException> { file.append(chunk) }
+        assertSame(table, file.children.first())
+
+        file.append("| *xyz* | end |\n")
+        assertTrue(file.children.first().containsNodeOfType(MarkdownElementTypes.EMPH))
+        assertFalse(file.children.first().containsNodeOfType(MarkdownElementTypes.STRONG))
     }
 
     @Test

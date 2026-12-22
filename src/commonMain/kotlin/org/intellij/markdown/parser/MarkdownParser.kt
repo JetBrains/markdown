@@ -82,12 +82,19 @@ class MarkdownParser(
      * Unlike [parse], it does not convert line endings: the range must have LF line endings only.
      */
     fun parseInline(root: IElementType, text: CharSequence, textStart: Int, textEnd: Int, baseOffset: Int): ASTNode {
-        return parseInline(root, LfText(text), textStart, textEnd, baseOffset)
+        return parseInline(root, LfText(text), textStart, textEnd, baseOffset, null)
     }
 
-    private fun parseInline(root: IElementType, source: LfText, textStart: Int, textEnd: Int, baseOffset: Int): ASTNode {
+    private fun parseInline(
+        root: IElementType,
+        source: LfText,
+        textStart: Int,
+        textEnd: Int,
+        baseOffset: Int,
+        tableCells: StreamingTableCells?
+    ): ASTNode {
         return try {
-            doParseInline(root, source, textStart, textEnd, baseOffset)
+            doParseInline(root, source, textStart, textEnd, baseOffset, tableCells)
         }
         catch (e: MarkdownParsingException) {
             if (assertionsEnabled)
@@ -128,9 +135,19 @@ class MarkdownParser(
     }
 
     internal fun parseStreaming(root: IElementType, text: CharSequence, parseInlines: Boolean, baseOffset: Int): StreamingMarkdownParseResult {
+        return parseStreaming(root, text, parseInlines, baseOffset, null)
+    }
+
+    internal fun parseStreaming(
+        root: IElementType,
+        text: CharSequence,
+        parseInlines: Boolean,
+        baseOffset: Int,
+        tableCells: StreamingTableCells?
+    ): StreamingMarkdownParseResult {
         return try {
             val source = LfText.from(text)
-            val (tree, openMarkers) = doParse(root, source, parseInlines, baseOffset)
+            val (tree, openMarkers) = doParse(root, source, parseInlines, baseOffset, tableCells = tableCells)
             // The next chunk may start with the LF of a CRLF, so the line before a trailing CR has not ended yet
             val endsInsideLineEnding = text.lastOrNull() == '\r'
             val unstableStart = findUnstableStartOffset(openMarkers, source.text, endsInsideLineEnding)
@@ -160,7 +177,8 @@ class MarkdownParser(
         parseInlines: Boolean = true,
         baseOffset: Int = 0,
         startOffset: Int = 0,
-        stopAtNextBlock: Boolean = false
+        stopAtNextBlock: Boolean = false,
+        tableCells: StreamingTableCells? = null
     ): MarkdownParseResult {
         val productionHolder = ProductionHolder()
         val openMarkers = collectBlockProduction(
@@ -174,7 +192,7 @@ class MarkdownParser(
         )
 
         val nodeBuilder = if (parseInlines) {
-            InlineExpandingASTNodeBuilder(source, baseOffset)
+            InlineExpandingASTNodeBuilder(source, baseOffset, tableCells)
         } else {
             ASTNodeBuilder(source, cancellationToken, baseOffset)
         }
@@ -255,7 +273,14 @@ class MarkdownParser(
         return lastBlankLineEndOrNull(lastLineEnd)
     }
 
-    private fun doParseInline(root: IElementType, source: LfText, textStart: Int, textEnd: Int, baseOffset: Int): ASTNode {
+    private fun doParseInline(
+        root: IElementType,
+        source: LfText,
+        textStart: Int,
+        textEnd: Int,
+        baseOffset: Int,
+        tableCells: StreamingTableCells?
+    ): ASTNode {
         val text = source.text
         val lexer = flavour.createInlinesLexer()
         // A `>` can only be a block quote marker at the start of a line. Inline content that starts in the
@@ -266,14 +291,15 @@ class MarkdownParser(
         val tokensCache = LexerBasedTokensCache(lexer)
 
         val wholeRange = 0..tokensCache.filteredTokens.size
-        val nodes = flavour.sequentialParserManager.runParsingSequence(
+        fun parseNodes() = flavour.sequentialParserManager.runParsingSequence(
             tokensCache = tokensCache,
             rangesToParse = SequentialParserUtil.filterBlockquotes(tokensCache, wholeRange),
             cancellationToken = cancellationToken
-        )
+        ) + SequentialParser.Node(wholeRange, root)
 
+        val nodes = tableCells?.getOrParse(textStart, textEnd, ::parseNodes) ?: parseNodes()
         val builder = InlineBuilder(ASTNodeBuilder(source, cancellationToken, baseOffset), tokensCache, cancellationToken)
-        return builder.buildTree(nodes + listOf(SequentialParser.Node(wholeRange, root)))
+        return builder.buildTree(nodes)
     }
 
     private fun topLevelFallback(root: IElementType, text: CharSequence, baseOffset: Int): ASTNode {
@@ -291,12 +317,17 @@ class MarkdownParser(
 
     private inner class InlineExpandingASTNodeBuilder(
         private val source: LfText,
-        private val baseOffset: Int
+        private val baseOffset: Int,
+        private val tableCells: StreamingTableCells?
     ) : ASTNodeBuilder(source, cancellationToken, baseOffset) {
+        private val lastNewline by lazy(LazyThreadSafetyMode.NONE) { source.text.lastIndexOf('\n') }
+
         override fun createLeafNodes(type: IElementType, startOffset: Int, endOffset: Int): List<ASTNode> {
             return when (type) {
-                in INLINE_CONTENT_TYPES ->
-                    listOf(parseInline(type, source, startOffset, endOffset, baseOffset))
+                in INLINE_CONTENT_TYPES -> {
+                    val cache = tableCells?.takeIf { type == GFMTokenTypes.CELL && endOffset <= lastNewline }
+                    listOf(parseInline(type, source, startOffset, endOffset, baseOffset, cache))
+                }
                 else ->
                     super.createLeafNodes(type, startOffset, endOffset)
             }
