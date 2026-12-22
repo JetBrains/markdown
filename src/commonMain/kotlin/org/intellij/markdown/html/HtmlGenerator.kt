@@ -1,6 +1,7 @@
 package org.intellij.markdown.html
 
 import org.intellij.markdown.IElementType
+import org.intellij.markdown.MarkdownElementTypes
 import org.intellij.markdown.MarkdownTokenTypes
 import org.intellij.markdown.ast.ASTNode
 import org.intellij.markdown.ast.acceptChildren
@@ -117,8 +118,17 @@ class HtmlGenerator(private val markdownText: String,
             return EntityConverter.replaceEntities(node.getTextInNode(text), replaceEscapesAndEntities, replaceEscapesAndEntities)
         }
 
+        /**
+         * Returns the attribute with the source range of the tag that [node] is rendered to.
+         *
+         * It is the range of the node, except for a code span that starts with an escaped backtick, such as
+         * ``` \``foo` ```: that backtick is rendered before the tag, so the range starts after it.
+         */
         fun getSrcPosAttribute(node: ASTNode): CharSequence {
-            return "$SRC_ATTRIBUTE_NAME=\"${node.startOffset}..${node.endOffset}\""
+            val startsWithEscapedBacktick = node.type == MarkdownElementTypes.CODE_SPAN
+                    && node.children.firstOrNull()?.type == MarkdownTokenTypes.ESCAPED_BACKTICKS
+            val startOffset = if (startsWithEscapedBacktick) node.startOffset + "\\`".length else node.startOffset
+            return "$SRC_ATTRIBUTE_NAME=\"$startOffset..${node.endOffset}\""
         }
 
         fun trimIndents(text: CharSequence, indent: Int): CharSequence {

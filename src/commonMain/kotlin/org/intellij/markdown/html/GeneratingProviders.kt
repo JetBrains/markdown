@@ -122,16 +122,12 @@ internal fun renderCodeSpan(visitor: HtmlGenerator.HtmlGeneratingVisitor, node: 
     // but does not consist entirely of spaces, a single space is removed from the front and back.
     // Tabs, no-break spaces and other whitespace do not count as spaces here.
     val trimmed = if (output.all { it == ' ' }) output else output.removeSurrounding(" ", " ")
-    var tagNode = node
     // An opening `\`` starts with an escaped, literal backtick that is not part of the code span:
-    // it goes before <code>, and the source range of <code> starts after the backslash and that backtick
+    // it goes before <code>, and HtmlGenerator.getSrcPosAttribute leaves it out of the source range of <code>
     if (node.children.first().type == MarkdownTokenTypes.ESCAPED_BACKTICKS) {
         visitor.consumeHtml("`")
-        tagNode = object : ASTNode by node {
-            override val startOffset = node.startOffset + 2
-        }
     }
-    visitor.consumeTagOpen(tagNode, "code")
+    visitor.consumeTagOpen(node, "code")
     visitor.consumeHtml(trimmed)
     visitor.consumeTagClose("code")
 }

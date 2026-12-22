@@ -1,5 +1,6 @@
 package org.intellij.markdown
 
+import org.intellij.markdown.ast.ASTNode
 import org.intellij.markdown.flavours.commonmark.CommonMarkFlavourDescriptor
 import org.intellij.markdown.flavours.gfm.GFMFlavourDescriptor
 import org.intellij.markdown.flavours.space.SFMFlavourDescriptor
@@ -7,6 +8,7 @@ import org.intellij.markdown.html.HtmlGenerator
 import org.intellij.markdown.parser.MarkdownParser
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertSame
 
 /**
  * Backslash escapes do not work in code spans, so a backslash before the closing backticks is code span content.
@@ -44,16 +46,34 @@ class CodeSpanTest {
 
     @Test
     fun testSourcePositionOfCodeSpanAfterEscapedBacktick() {
-        val markdown = "\\``foo`\n"
+        val markdown = "\\``foo`\n\n\\`bar\n"
         for (flavour in listOf(CommonMarkFlavourDescriptor(), GFMFlavourDescriptor(), SFMFlavourDescriptor())) {
             val tree = MarkdownParser(flavour).buildMarkdownTreeFromString(markdown)
             val html = HtmlGenerator(markdown, tree, flavour, includeSrcPositions = true).generateHtml()
-            // The escaped backtick is rendered before <code>, so the code span's source starts after it
+            // The escaped backtick is rendered before <code>, so the code span's source starts after it.
+            // In a paragraph it is rendered inside <p>, so the paragraph's source includes it
             assertEquals(
-                "<body md-src-pos=\"0..8\"><p md-src-pos=\"0..7\">`<code md-src-pos=\"2..7\">foo</code></p></body>",
+                "<body md-src-pos=\"0..15\"><p md-src-pos=\"0..7\">`<code md-src-pos=\"2..7\">foo</code></p>" +
+                        "<p md-src-pos=\"9..14\">`bar</p></body>",
                 html,
                 flavour::class.simpleName
             )
+        }
+    }
+
+    @Test
+    fun testCustomizerGetsTreeNodeOfCodeSpanAfterEscapedBacktick() {
+        val markdown = "\\``foo`\n"
+        for (flavour in listOf(CommonMarkFlavourDescriptor(), GFMFlavourDescriptor(), SFMFlavourDescriptor())) {
+            val tree = MarkdownParser(flavour).buildMarkdownTreeFromString(markdown)
+            val codeSpan = tree.children.first().children.first { it.type == MarkdownElementTypes.CODE_SPAN }
+            var customizedNode: ASTNode? = null
+            val renderer = HtmlGenerator.DefaultTagRenderer({ node, tagName, attributes ->
+                if (tagName == "code") customizedNode = node
+                attributes
+            }, includeSrcPositions = true)
+            HtmlGenerator(markdown, tree, flavour).generateHtml(renderer)
+            assertSame(codeSpan, customizedNode, flavour::class.simpleName)
         }
     }
 
