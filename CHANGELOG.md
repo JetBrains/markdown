@@ -29,6 +29,7 @@
 - Leave `StreamingMarkdownFile` unchanged when `append` is cancelled so the chunk can be retried (#274)
 - Accept CRLF and bare CR line endings in `MarkdownParser#parse` and `StreamingMarkdownFile`; AST offsets still refer to the text that was passed in (#49)
 - Parse a paragraph of several lines followed by `---` or `===` as one setext heading, as required by CommonMark, instead of a paragraph and a thematic break or literal `===`
+- Keep a line without `>` right after the title of a GitHub alert in the alert, as GitHub does, if it can continue a paragraph (#270)
 
 ## [0.7.18]
 
