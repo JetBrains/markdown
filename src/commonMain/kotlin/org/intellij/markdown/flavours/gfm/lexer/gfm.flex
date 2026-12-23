@@ -206,39 +206,50 @@ import org.intellij.markdown.lexer.GeneratedLexer;
       return c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9';
   }
 
-  // The grammar can't count parentheses: its match ends before the second ")" in a row. Count from the start of the
-  // link and go on up to whitespace, a ")" that closes nothing, or one of <>"`|[]\, which a URL has to escape in its
-  // path and query (RFC 3986). A match that contains one of them already, or isn't followed by a ")", stays as it is
-  private void extendAutolink() {
-      if (zzMarkedPos >= zzEndRead || zzBuffer.charAt(zzMarkedPos) != ')') return;
-      int end = getTokenStart();
-      int depth = 0;
-      while (end < zzEndRead) {
-          char c = zzBuffer.charAt(end);
-          if (Character.isWhitespace(c) || Character.isSpaceChar(c) || "<>\"`|[]\\".indexOf(c) != -1) break;
-          if (c == '(') depth++;
-          if (c == ')' && --depth < 0) break;
-          end++;
-      }
-      zzMarkedPos = Math.max(zzMarkedPos, end);
+  // The grammar can't count parentheses: its match ends before the second ")" in a row. If a "(" of the link is open
+  // there (an escaped one isn't), go on up to whitespace, a ")" that closes nothing, or one of <>"`|[]\, which a URL
+  // has to escape (RFC 3986). Trim the match first, as a quote or backtick at its end may close a title or code span
+  private void pushbackAutolink() {
+      boolean isBeforeParenthesis = zzMarkedPos < zzEndRead && zzBuffer.charAt(zzMarkedPos) == ')';
+      trimAutolink(0);
+      if (!isBeforeParenthesis) return;
+      int length = yylength();
+      extendAutolink();
+      trimAutolink(length);
   }
 
-  private void pushbackAutolink() {
-      extendAutolink();
+  private void extendAutolink() {
+      int depth = 0;
+      for (int i = getTokenStart(); i < zzMarkedPos; i++) {
+          char c = zzBuffer.charAt(i);
+          if (c == '\\') i++;
+          if (c == '(') depth++;
+          if (c == ')') depth--;
+      }
+      while (zzMarkedPos < zzEndRead) {
+          char c = zzBuffer.charAt(zzMarkedPos);
+          if (Character.isWhitespace(c) || Character.isSpaceChar(c) || "<>\"`|[]\\".indexOf(c) != -1) return;
+          if (c == '(') depth++;
+          if (c == ')' && --depth < 0) return;
+          zzMarkedPos++;
+      }
+  }
+
+  private void trimAutolink(int minLength) {
       int length = yylength();
       if (yycharat(length - 1) == '/') {
-          while (yycharat(length - 2) == '/') length--;
+          while (length > minLength && yycharat(length - 2) == '/') length--;
           yypushback(yylength() - length);
           return;
       }
 
       int balance = -1;
 
-      // See GFM_AUTOLINK rule
-      String badEnding = ".,:!?\"'*_~]`";
+      // See GFM_AUTOLINK rule. In the part that was added to its match, "$" and "=" may close math or a highlight
+      String badEnding = ".,:!?\"'*_~]`" + (minLength > 0 ? "$=" : "");
 
       int i = length - 1;
-      while (i >= 0) {
+      while (i >= minLength) {
           char c = yycharat(i);
           if (c == ')') {
               if (balance == -1) {

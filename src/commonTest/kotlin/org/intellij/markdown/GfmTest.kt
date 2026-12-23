@@ -401,6 +401,87 @@ class GfmTest: SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescriptor(
         }
     }
 
+    // A "$" or "=" after the last ")" may close math or a highlight, so it isn't a part of the link
+    @Test
+    fun testAutolinkWithNestedParenthesesInMath() {
+        val url = "https://example.com/(a(b))"
+        for (tail in listOf("", " text", ".", ", x", "&amp;")) {
+            doTest(markdown = "\$$url\$$tail", html = "<p><span class=\"math\" inline = \"true\">$url</span>$tail</p>")
+            doTest(markdown = "\$\$$url\$\$$tail", html = "<p><span class=\"math\" inline = \"false\">$url</span>$tail</p>")
+            doTest(markdown = "\$$url/d\$$tail", html = "<p><span class=\"math\" inline = \"true\">$url/d</span>$tail</p>")
+        }
+    }
+
+    @Test
+    fun testAutolinkWithNestedParenthesesInHighlightAndStrikethrough() {
+        val url = "https://example.com/a_(b_(c))"
+        for (tail in listOf("", " text", ".", ", x", "&amp;")) {
+            doTest(markdown = "==$url==$tail", html = "<p><mark><a href=\"$url\">$url</a></mark>$tail</p>")
+            doTest(markdown = "~~$url~~$tail", html = "<p><span class=\"user-del\"><a href=\"$url\">$url</a></span>$tail</p>")
+        }
+    }
+
+    @Test
+    fun testAutolinkWithNestedParenthesesAndDollarOrEqualsSignInside() {
+        for (url in listOf(
+            "https://example.com/Products?\$filter=contains(tolower(Name),'x')&\$top=5",
+            "https://example.com/Orders(Id=1,Items(Sku=(2)))/\$value",
+            "https://example.com/?f=(a:(b:c))&q==1"
+        )) {
+            val escaped = url.replace("&", "&amp;")
+            doTest(markdown = "$url tail", html = "<p><a href=\"$escaped\">$escaped</a> tail</p>")
+            doTest(markdown = "[x]($url)y", html = "<p><a href=\"$escaped\">x</a>y</p>")
+        }
+    }
+
+    // Without nested parentheses the grammar matches the whole link, and a "$" or "=" at its end is a part of it
+    @Test
+    fun testAutolinkWithoutNestedParenthesesEndsWithDollarOrEqualsSign() {
+        for (url in listOf("https://example.com/a_(b)?c=", "https://example.com/a_(b)\$")) {
+            doTest(markdown = "$url d", html = "<p><a href=\"$url\">$url</a> d</p>")
+            doTest(markdown = "($url)", html = "<p>(<a href=\"$url\">$url</a>)</p>")
+        }
+    }
+
+    // A character that ends the added part doesn't matter if the grammar has matched it
+    @Test
+    fun testAutolinkWithDelimiterBeforeNestedParentheses() {
+        for ((char, href, text) in listOf(
+            Triple("|", "%7C", "|"),
+            Triple(">", "&gt;", "&gt;"),
+            Triple("\"", "&quot;", "&quot;"),
+            Triple("`", "%60", "`"),
+            Triple("[", "[", "["),
+            Triple("]", "]", "]"),
+            Triple("\\", "%5C", "\\")
+        )) {
+            doTest(
+                markdown = "https://example.com/x${char}y_(b_(c)) tail",
+                html = "<p><a href=\"https://example.com/x${href}y_(b_(c))\">https://example.com/x${text}y_(b_(c))</a> tail</p>"
+            )
+        }
+        for (url in listOf("https://example.com/?q[]=1&f=(a:(b:c))", "https://example.com/(a(b(c[d])))")) {
+            val escaped = url.replace("&", "&amp;")
+            doTest(markdown = "$url tail", html = "<p><a href=\"$escaped\">$escaped</a> tail</p>")
+            doTest(markdown = "[x]($url)y", html = "<p><a href=\"$escaped\">x</a>y</p>")
+        }
+    }
+
+    // A quote or a backtick at the end of what the grammar matches is no part of the link, even if a "(" is open
+    @Test
+    fun testAutolinkWithUnclosedParenthesisBeforeClosingQuoteOrBacktick() {
+        val url = "https://example.com/((a)"
+        doTest(markdown = "[x](/u \"$url.\")", html = "<p><a href=\"/u\" title=\"$url.\">x</a></p>")
+        doTest(markdown = "`$url`&amp;)", html = "<p><code>$url</code>&amp;)</p>")
+        doTest(markdown = "$url//\") b", html = "<p><a href=\"$url//\">$url//</a>&quot;) b</p>")
+    }
+
+    @Test
+    fun testAutolinkWithSlashesBeforeUnmatchedClosingParenthesis() {
+        val url = "https://example.com/a_(b)/"
+        doTest(markdown = "$url/) b", html = "<p><a href=\"$url\">$url</a>/) b</p>")
+    }
+
     private fun doPlainParagraphTests(vararg markdowns: String) {
         markdowns.forEach { markdown ->
             doTest(markdown = markdown, html = "<p>$markdown</p>")

@@ -205,37 +205,50 @@ class _GFMLexer : GeneratedLexer {
         return c in 'a'..'z' || c in 'A'..'Z' || c in '0'..'9'
     }
 
-    // The grammar can't count parentheses: its match ends before the second ")" in a row. Count from the start of the
-    // link and go on up to whitespace, a ")" that closes nothing, or one of <>"`|[]\, which a URL has to escape in its
-    // path and query (RFC 3986). A match that contains one of them already, or isn't followed by a ")", stays as it is
-    private fun extendAutolink() {
-        if (zzMarkedPos >= zzEndRead || zzBuffer[zzMarkedPos] != ')') return
-        var end = tokenStart
-        var depth = 0
-        while (end < zzEndRead) {
-            val c = zzBuffer[end]
-            if (c.isWhitespace() || c in "<>\"`|[]\\") break
-            if (c == '(') depth++
-            if (c == ')' && --depth < 0) break
-            end++
-        }
-        zzMarkedPos = maxOf(zzMarkedPos, end)
+    // The grammar can't count parentheses: its match ends before the second ")" in a row. If a "(" of the link is open
+    // there (an escaped one isn't), go on up to whitespace, a ")" that closes nothing, or one of <>"`|[]\, which a URL
+    // has to escape (RFC 3986). Trim the match first, as a quote or backtick at its end may close a title or code span
+    private fun pushbackAutolink() {
+        val isBeforeParenthesis = zzMarkedPos < zzEndRead && zzBuffer[zzMarkedPos] == ')'
+        trimAutolink(0)
+        if (!isBeforeParenthesis) return
+        val length = yylength()
+        extendAutolink()
+        trimAutolink(length)
     }
 
-    private fun pushbackAutolink() {
-        extendAutolink()
+    private fun extendAutolink() {
+        var depth = 0
+        var i = tokenStart
+        while (i < zzMarkedPos) {
+            val c = zzBuffer[i]
+            if (c == '\\') i++
+            if (c == '(') depth++
+            if (c == ')') depth--
+            i++
+        }
+        while (zzMarkedPos < zzEndRead) {
+            val c = zzBuffer[zzMarkedPos]
+            if (c.isWhitespace() || c in "<>\"`|[]\\") return
+            if (c == '(') depth++
+            if (c == ')' && --depth < 0) return
+            zzMarkedPos++
+        }
+    }
+
+    private fun trimAutolink(minLength: Int) {
         var length = yylength()
         if (yycharat(length - 1) == '/') {
-            while (yycharat(length - 2) == '/') length--
+            while (length > minLength && yycharat(length - 2) == '/') length--
             yypushback(yylength() - length)
             return
         }
         var balance = -1
 
-        // See GFM_AUTOLINK rule
-        val badEnding = ".,:!?\"'*_~]`"
+        // See GFM_AUTOLINK rule. In the part that was added to its match, "$" and "=" may close math or a highlight
+        val badEnding = ".,:!?\"'*_~]`" + if (minLength > 0) "$=" else ""
         var i = length - 1
-        while (i >= 0) {
+        while (i >= minLength) {
             val c = yycharat(i)
             if (c == ')') {
                 if (balance == -1) {
