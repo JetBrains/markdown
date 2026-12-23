@@ -30,6 +30,7 @@
 - Accept CRLF and bare CR line endings in `MarkdownParser#parse` and `StreamingMarkdownFile`; AST offsets still refer to the text that was passed in (#49)
 - Parse a paragraph of several lines followed by `---` or `===` as one setext heading, as required by CommonMark, instead of a paragraph and a thematic break or literal `===`
 - Keep a line without `>` right after the title of a GitHub alert in the alert, as GitHub does, if it can continue a paragraph (#270)
+- Don't parse a line with only spaces or tabs followed by `---`, `-` or `===` as an empty setext heading (#297)
 - Allow nested parentheses in a GFM autolink and in an `http` destination of an inline link, as in `https://example.com/a_(b_(c))`, instead of ending the link at the second `)` in a row (#122)
 
 ## [0.7.18]
