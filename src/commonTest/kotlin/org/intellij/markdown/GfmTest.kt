@@ -275,7 +275,7 @@ class GfmTest: SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescriptor(
         for (url in listOf(
             "https://example.com/a_(b_(c))",
             "https://example.com/((a)(b(c)))/d",
-            "https://example.com/(1(2(3(4(5(6(7(8))))))))",
+            "https://example.com/(1(2(3(4(5(6(7(8(9(10(11(12))))))))))))",
             "https://example.com/app#/view?_g=(filters:!(),time:(from:now-15m,to:now))"
         )) {
             doTest(markdown = "$url tail", html = "<p><a href=\"$url\">$url</a> tail</p>")
@@ -307,7 +307,7 @@ class GfmTest: SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescriptor(
         for (url in listOf(
             "https://example.com/a_(b)",
             "https://example.com/a_(b_(c))",
-            "https://example.com/(1(2(3(4(5(6(7(8))))))))"
+            "https://example.com/(1(2(3(4(5(6(7(8(9(10(11(12))))))))))))"
         )) {
             doTest(markdown = "[x]($url)", html = "<p><a href=\"$url\">x</a></p>")
             doTest(markdown = "[x]($url)y", html = "<p><a href=\"$url\">x</a>y</p>")
@@ -315,10 +315,20 @@ class GfmTest: SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescriptor(
         }
     }
 
-    // A bracket before a closing parenthesis must not hide that parenthesis from the nesting count
     @Test
-    fun testInlineLinkWithBracketsInsideParenthesesInDestination() {
-        for (url in listOf("https://example.com/(a[b])", "https://example.com/(a(b[c]))", "https://example.com/(a(b[c])d)")) {
+    fun testAutolinkWithNestedParenthesesEndsAtDelimiter() {
+        val url = "https://example.com/a_(b_(c))"
+        doTest(markdown = "[$url](/u)", html = "<p><a href=\"/u\">$url</a></p>")
+        for (tail in listOf("\nb", " b)", "\u00A0b", "<br>")) {
+            doTest(markdown = "$url$tail", html = "<p><a href=\"$url\">$url</a>$tail</p>")
+            doTest(markdown = "$url/d$tail", html = "<p><a href=\"$url/d\">$url/d</a>$tail</p>")
+        }
+    }
+
+    // The grammar takes a ")" after a "]" as plain text, but it counts as a closing one all the same
+    @Test
+    fun testInlineLinkWithBracketsInsideNestedParenthesesInDestination() {
+        for (url in listOf("https://example.com/(a(b[c]))", "https://example.com/(a(b[c])d)", "https://example.com/(a(b(c[d])))")) {
             doTest(markdown = "[x]($url)y", html = "<p><a href=\"$url\">x</a>y</p>")
         }
     }

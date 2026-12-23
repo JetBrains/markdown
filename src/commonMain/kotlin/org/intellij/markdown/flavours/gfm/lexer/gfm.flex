@@ -206,7 +206,23 @@ import org.intellij.markdown.lexer.GeneratedLexer;
       return c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9';
   }
 
+  // The grammar can't count parentheses: its match ends at the second ")" in a row. If that one closes a "("
+  // of the link, the link goes on up to the end of the path or to a ")" that closes nothing
+  private void extendAutolink() {
+      if (zzMarkedPos >= zzEndRead || zzBuffer.charAt(zzMarkedPos) != ')') return;
+      int depth = countChars(yytext(), '(') - countChars(yytext(), ')');
+      while (zzMarkedPos < zzEndRead) {
+          char c = zzBuffer.charAt(zzMarkedPos);
+          if (c == '<' || Character.isWhitespace(c) || Character.isSpaceChar(c)) return;
+          if (c == ']' && zzMarkedPos + 1 < zzEndRead && "[(".indexOf(zzBuffer.charAt(zzMarkedPos + 1)) != -1) return;
+          if (c == '(') depth++;
+          if (c == ')' && --depth < 0) return;
+          zzMarkedPos++;
+      }
+  }
+
   private void pushbackAutolink() {
+      extendAutolink();
       int length = yylength();
       if (yycharat(length - 1) == '/') {
           while (yycharat(length - 2) == '/') length--;
@@ -295,18 +311,7 @@ EMAIL_AUTOLINK = "<" {USER_INFO_CHAR}+ "@"[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0
 
 HOST_PART={ALPHANUM}(({ALPHANUM}|[_-])*{ALPHANUM})?
 PATH_PART=[\S&&[^\]()<]]|\][^\[(<]
-// Balanced parentheses, nested up to 8 levels deep. Unlike in PATH_PART, a ")" after "]" closes its group.
-PARENS_PART=[\S&&[^\]()<]]|\][^\[()<]
-PARENS_1="(" {PARENS_PART}* "]"? ")"
-PARENS_2="(" ({PARENS_PART} | {PARENS_1})* "]"? ")"
-PARENS_3="(" ({PARENS_PART} | {PARENS_2})* "]"? ")"
-PARENS_4="(" ({PARENS_PART} | {PARENS_3})* "]"? ")"
-PARENS_5="(" ({PARENS_PART} | {PARENS_4})* "]"? ")"
-PARENS_6="(" ({PARENS_PART} | {PARENS_5})* "]"? ")"
-PARENS_7="(" ({PARENS_PART} | {PARENS_6})* "]"? ")"
-PARENS_8="(" ({PARENS_PART} | {PARENS_7})* "]"? ")"
-// "(" may stay unclosed, but a ")" that closes nothing ends the path: it may belong to the text around the link
-PATH=({PATH_PART} | "(" | {PARENS_8})+
+PATH=({PATH_PART}+ | ("(" {PATH_PART}* ")"? {PATH_PART}*)) ("(" {PATH_PART}* ")"? {PATH_PART}*)*
 // See pushbackAutolink method
 GFM_AUTOLINK = (("http" "s"? | "ftp" | "file")"://" | "www.") ({URL_USER_INFO_CHAR}+ "@")? {HOST_PART} ("." {HOST_PART})* (":" [0-9]+)? ("/" {PATH})? "/"?
 
