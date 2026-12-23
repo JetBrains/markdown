@@ -269,6 +269,60 @@ class GfmTest: SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescriptor(
         html = "<p><a href=\"https://%E4%BE%8B%E3%81%88.%E3%83%86%E3%82%B9%E3%83%88/\">https://例え.テスト/</a> link</p>"
     )
 
+    // #122: an autolink used to end before the second of two closing parentheses, even if both are matched inside the link
+    @Test
+    fun testAutolinkWithNestedParentheses() {
+        for (url in listOf(
+            "https://example.com/a_(b_(c))",
+            "https://example.com/((a)(b(c)))/d",
+            "https://example.com/(1(2(3(4(5(6(7(8))))))))",
+            "https://example.com/app#/view?_g=(filters:!(),time:(from:now-15m,to:now))"
+        )) {
+            doTest(markdown = "$url tail", html = "<p><a href=\"$url\">$url</a> tail</p>")
+            doTest(markdown = "(see $url)", html = "<p>(see <a href=\"$url\">$url</a>)</p>")
+        }
+    }
+
+    @Test
+    fun testAutolinkWithNestedAndUnclosedParentheses() {
+        val url = "https://example.com/?_g=(time:(from:now-15m,to:now))&_a=(columns:!(_source),filters:!("
+        val escaped = url.replace("&", "&amp;")
+        doTest(markdown = url, html = "<p><a href=\"$escaped\">$escaped</a></p>")
+    }
+
+    @Test
+    fun testAutolinkEndsBeforeUnmatchedClosingParenthesis() {
+        for ((url, tail) in listOf(
+            "https://example.com/a" to ")b",
+            "https://example.com/a_(b)" to "))",
+            "https://example.com/a_(b_(c))" to ")d",
+            "https://example.com/a_(b_(c))" to ")."
+        )) {
+            doTest(markdown = "$url$tail", html = "<p><a href=\"$url\">$url</a>$tail</p>")
+        }
+    }
+
+    @Test
+    fun testInlineLinkWithNestedParenthesesInDestination() {
+        for (url in listOf(
+            "https://example.com/a_(b)",
+            "https://example.com/a_(b_(c))",
+            "https://example.com/(1(2(3(4(5(6(7(8))))))))"
+        )) {
+            doTest(markdown = "[x]($url)", html = "<p><a href=\"$url\">x</a></p>")
+            doTest(markdown = "[x]($url)y", html = "<p><a href=\"$url\">x</a>y</p>")
+            doTest(markdown = "[x]($url)[y]($url)", html = "<p><a href=\"$url\">x</a><a href=\"$url\">y</a></p>")
+        }
+    }
+
+    // A bracket before a closing parenthesis must not hide that parenthesis from the nesting count
+    @Test
+    fun testInlineLinkWithBracketsInsideParenthesesInDestination() {
+        for (url in listOf("https://example.com/(a[b])", "https://example.com/(a(b[c]))", "https://example.com/(a(b[c])d)")) {
+            doTest(markdown = "[x]($url)y", html = "<p><a href=\"$url\">x</a>y</p>")
+        }
+    }
+
     private fun doPlainParagraphTests(vararg markdowns: String) {
         markdowns.forEach { markdown ->
             doTest(markdown = markdown, html = "<p>$markdown</p>")

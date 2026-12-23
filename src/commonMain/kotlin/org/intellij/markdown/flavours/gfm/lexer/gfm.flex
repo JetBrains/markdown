@@ -295,7 +295,18 @@ EMAIL_AUTOLINK = "<" {USER_INFO_CHAR}+ "@"[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0
 
 HOST_PART={ALPHANUM}(({ALPHANUM}|[_-])*{ALPHANUM})?
 PATH_PART=[\S&&[^\]()<]]|\][^\[(<]
-PATH=({PATH_PART}+ | ("(" {PATH_PART}* ")"? {PATH_PART}*)) ("(" {PATH_PART}* ")"? {PATH_PART}*)*
+// Balanced parentheses, nested up to 8 levels deep. Unlike in PATH_PART, a ")" after "]" closes its group.
+PARENS_PART=[\S&&[^\]()<]]|\][^\[()<]
+PARENS_1="(" {PARENS_PART}* "]"? ")"
+PARENS_2="(" ({PARENS_PART} | {PARENS_1})* "]"? ")"
+PARENS_3="(" ({PARENS_PART} | {PARENS_2})* "]"? ")"
+PARENS_4="(" ({PARENS_PART} | {PARENS_3})* "]"? ")"
+PARENS_5="(" ({PARENS_PART} | {PARENS_4})* "]"? ")"
+PARENS_6="(" ({PARENS_PART} | {PARENS_5})* "]"? ")"
+PARENS_7="(" ({PARENS_PART} | {PARENS_6})* "]"? ")"
+PARENS_8="(" ({PARENS_PART} | {PARENS_7})* "]"? ")"
+// "(" may stay unclosed, but a ")" that closes nothing ends the path: it may belong to the text around the link
+PATH=({PATH_PART} | "(" | {PARENS_8})+
 // See pushbackAutolink method
 GFM_AUTOLINK = (("http" "s"? | "ftp" | "file")"://" | "www.") ({URL_USER_INFO_CHAR}+ "@")? {HOST_PART} ("." {HOST_PART})* (":" [0-9]+)? ("/" {PATH})? "/"?
 

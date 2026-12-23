@@ -29,6 +29,7 @@
 - Leave `StreamingMarkdownFile` unchanged when `append` is cancelled so the chunk can be retried (#274)
 - Accept CRLF and bare CR line endings in `MarkdownParser#parse` and `StreamingMarkdownFile`; AST offsets still refer to the text that was passed in (#49)
 - Parse a paragraph of several lines followed by `---` or `===` as one setext heading, as required by CommonMark, instead of a paragraph and a thematic break or literal `===`
+- Allow nested parentheses in a GFM autolink and in an `http` destination of an inline link, as in `https://example.com/a_(b_(c))`, instead of ending the link at the second `)` in a row (#122)
 
 ## [0.7.18]
 
