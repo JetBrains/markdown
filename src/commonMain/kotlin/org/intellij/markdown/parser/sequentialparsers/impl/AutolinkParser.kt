@@ -13,7 +13,10 @@ class AutolinkParser(private val typesAfterLT: List<IElementType>) : SequentialP
         val result = SequentialParser.ParsingResultBuilder()
         val delegateIndices = RangesListBuilder()
         var iterator = tokens.RangesListIterator(rangesToGlue)
-        val linkTails by lazy { LinkTails(tokens, rangesToGlue) }
+        val linkTails by lazy {
+            // Brackets inside code spans are not link brackets.
+            LinkTails(tokens, BacktickParser().parse(tokens, rangesToGlue).rangesToProcessFurther.flatten())
+        }
 
         while (iterator.type != null) {
             if (iterator.type == MarkdownTokenTypes.LT && iterator.rawLookup(1).let { it != null && it in typesAfterLT }

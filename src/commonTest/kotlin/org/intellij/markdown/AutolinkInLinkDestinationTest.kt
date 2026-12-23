@@ -78,4 +78,16 @@ class AutolinkInLinkDestinationTest {
         markdown = "[![a](<http://x.y/i.png>)](<http://x.y/>)\n",
         html = "<p><a href=\"http://x.y/\"><img src=\"http://x.y/i.png\" alt=\"a\" /></a></p>\n"
     )
+
+    @Test
+    fun testBracketInCodeSpanBeforeIsNotLinkText() = doTest(
+        markdown = "`x[`](<http://x.y/>)\n",
+        html = "<p><code>x[</code>](<a href=\"http://x.y/\">http://x.y/</a>)</p>\n"
+    )
+
+    @Test
+    fun testBracketInCodeSpanInLinkText() = doTest(
+        markdown = "[`]`](<http://x.y/>)\n",
+        html = "<p><a href=\"http://x.y/\"><code>]</code></a></p>\n"
+    )
 }
