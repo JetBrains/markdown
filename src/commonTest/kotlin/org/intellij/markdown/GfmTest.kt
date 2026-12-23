@@ -269,6 +269,219 @@ class GfmTest: SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescriptor(
         html = "<p><a href=\"https://%E4%BE%8B%E3%81%88.%E3%83%86%E3%82%B9%E3%83%88/\">https://例え.テスト/</a> link</p>"
     )
 
+    // #122: an autolink used to end before the second of two closing parentheses, even if both are matched inside the link
+    @Test
+    fun testAutolinkWithNestedParentheses() {
+        for (url in listOf(
+            "https://example.com/a_(b_(c))",
+            "https://example.com/((a)(b(c)))/d",
+            "https://example.com/(1(2(3(4(5(6(7(8(9(10(11(12))))))))))))",
+            "https://example.com/app#/view?_g=(filters:!(),time:(from:now-15m,to:now))"
+        )) {
+            doTest(markdown = "$url tail", html = "<p><a href=\"$url\">$url</a> tail</p>")
+            doTest(markdown = "(see $url)", html = "<p>(see <a href=\"$url\">$url</a>)</p>")
+        }
+    }
+
+    @Test
+    fun testAutolinkWithNestedAndUnclosedParentheses() {
+        val url = "https://example.com/?_g=(time:(from:now-15m,to:now))&_a=(columns:!(_source),filters:!("
+        val escaped = url.replace("&", "&amp;")
+        doTest(markdown = url, html = "<p><a href=\"$escaped\">$escaped</a></p>")
+    }
+
+    @Test
+    fun testAutolinkEndsBeforeUnmatchedClosingParenthesis() {
+        for ((url, tail) in listOf(
+            "https://example.com/a" to ")b",
+            "https://example.com/a_(b)" to "))",
+            "https://example.com/a_(b_(c))" to ")d",
+            "https://example.com/a_(b_(c))" to ")."
+        )) {
+            doTest(markdown = "$url$tail", html = "<p><a href=\"$url\">$url</a>$tail</p>")
+        }
+    }
+
+    @Test
+    fun testInlineLinkWithNestedParenthesesInDestination() {
+        for (url in listOf(
+            "https://example.com/a_(b)",
+            "https://example.com/a_(b_(c))",
+            "https://example.com/(1(2(3(4(5(6(7(8(9(10(11(12))))))))))))"
+        )) {
+            doTest(markdown = "[x]($url)", html = "<p><a href=\"$url\">x</a></p>")
+            doTest(markdown = "[x]($url)y", html = "<p><a href=\"$url\">x</a>y</p>")
+            doTest(markdown = "[x]($url)[y]($url)", html = "<p><a href=\"$url\">x</a><a href=\"$url\">y</a></p>")
+        }
+    }
+
+    @Test
+    fun testAutolinkWithNestedParenthesesEndsAtDelimiter() {
+        val url = "https://example.com/a_(b_(c))"
+        doTest(markdown = "[$url](/u)", html = "<p><a href=\"/u\">$url</a></p>")
+        for (tail in listOf("\nb", " b)", "\u00A0b", "<br>", "|b")) {
+            doTest(markdown = "$url$tail", html = "<p><a href=\"$url\">$url</a>$tail</p>")
+            doTest(markdown = "$url/d$tail", html = "<p><a href=\"$url/d\">$url/d</a>$tail</p>")
+        }
+        doTest(markdown = "$url*emph*", html = "<p><a href=\"$url*emph\">$url*emph</a>*</p>")
+    }
+
+    // The backticks that close a code span must not become a part of the link
+    @Test
+    fun testAutolinkWithNestedParenthesesInCodeSpan() {
+        val url = "https://example.com/a_(b_(c))"
+        doTest(markdown = "`$url`x)", html = "<p><code>$url</code>x)</p>")
+        doTest(markdown = "``$url`d``x)", html = "<p><code>$url`d</code>x)</p>")
+        doTest(markdown = "`https://example.com/a_(b_(c)`)", html = "<p><code>https://example.com/a_(b_(c)</code>)</p>")
+        // The first opener is never closed, the second one is
+        doTest(markdown = "`` a `$url`x)", html = "<p>`` a <code>$url</code>x)</p>")
+    }
+
+    @Test
+    fun testAutolinkWithNestedParenthesesAfterUnclosedCodeSpanOpener() {
+        val url = "https://example.com/a_(b_(c))"
+        doTest(markdown = "`$url", html = "<p>`<a href=\"$url\">$url</a></p>")
+        doTest(markdown = "`a $url/d b", html = "<p>`a <a href=\"$url/d\">$url/d</a> b</p>")
+    }
+
+    // The link must not run on over characters that can mean something else in Markdown
+    @Test
+    fun testAutolinkWithNestedParenthesesBeforeCodeSpan() {
+        val url = "https://example.com/a_(b_(c))"
+        doTest(markdown = "$url`code` x", html = "<p><a href=\"$url\">$url</a><code>code</code> x</p>")
+        doTest(markdown = "$url/d`a b` x", html = "<p><a href=\"$url/d\">$url/d</a><code>a b</code> x</p>")
+    }
+
+    @Test
+    fun testAutolinkWithNestedParenthesesInTableCell() {
+        val url = "https://example.com/a_(b_(c))"
+        for ((cell, html) in listOf(
+            url to "<a href=\"$url\">$url</a>",
+            "$url`c`" to "<a href=\"$url\">$url</a><code>c</code>",
+            "$url\\|d" to "<a href=\"$url\">$url</a>|d"
+        )) {
+            doTest(
+                markdown = "| a | b |\n|---|---|\n| $cell| next |",
+                html = "<table><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td>$html</td><td>next</td></tr></tbody></table>"
+            )
+        }
+    }
+
+    @Test
+    fun testInlineLinkWithEscapedAndNestedParenthesesInDestination() {
+        doTest(markdown = "[x](https://example.com/a\\(b_(c)))", html = "<p><a href=\"https://example.com/a(b_(c)\">x</a>)</p>")
+        doTest(markdown = "[x](https://example.com/a_(b_(c))\\))", html = "<p><a href=\"https://example.com/a_(b_(c)))\">x</a></p>")
+    }
+
+    @Test
+    fun testAutolinkWithNestedParenthesesNextToBrackets() {
+        val url = "https://example.com/a_(b_(c))"
+        doTest(markdown = "[$url]x\n\n[$url]: /u", html = "<p><a href=\"/u\">$url</a>x</p>")
+        doTest(markdown = "$url[y](/u)", html = "<p><a href=\"$url\">$url</a><a href=\"/u\">y</a></p>")
+    }
+
+    @Test
+    fun testAutolinkWithNestedParenthesesInAngleBrackets() {
+        val url = "www.example.com/a_(b_(c))"
+        doTest(markdown = "<$url>", html = "<p><a href=\"$url\">$url</a></p>")
+        doTest(markdown = "https://$url>b", html = "<p><a href=\"https://$url\">https://$url</a>&gt;b</p>")
+    }
+
+    @Test
+    fun testAutolinkWithNestedParenthesesInTitle() {
+        val url = "https://example.com/((a)"
+        doTest(markdown = "[x](/u \"$url\")", html = "<p><a href=\"/u\" title=\"$url\">x</a></p>")
+    }
+
+    // The grammar takes a ")" after a "]" as plain text, so it matches these links as a whole, and nothing is added
+    @Test
+    fun testInlineLinkWithBracketsInsideNestedParenthesesInDestination() {
+        for (url in listOf("https://example.com/(a(b[c]))", "https://example.com/(a(b[c])d)")) {
+            doTest(markdown = "[x]($url)y", html = "<p><a href=\"$url\">x</a>y</p>")
+        }
+    }
+
+    // A "$" or "=" after the last ")" may close math or a highlight, so it isn't a part of the link
+    @Test
+    fun testAutolinkWithNestedParenthesesInMath() {
+        val url = "https://example.com/(a(b))"
+        for (tail in listOf("", " text", ".", ", x", "&amp;")) {
+            doTest(markdown = "\$$url\$$tail", html = "<p><span class=\"math\" inline = \"true\">$url</span>$tail</p>")
+            doTest(markdown = "\$\$$url\$\$$tail", html = "<p><span class=\"math\" inline = \"false\">$url</span>$tail</p>")
+            doTest(markdown = "\$$url/d\$$tail", html = "<p><span class=\"math\" inline = \"true\">$url/d</span>$tail</p>")
+        }
+    }
+
+    @Test
+    fun testAutolinkWithNestedParenthesesInHighlightAndStrikethrough() {
+        val url = "https://example.com/a_(b_(c))"
+        for (tail in listOf("", " text", ".", ", x", "&amp;")) {
+            doTest(markdown = "==$url==$tail", html = "<p><mark><a href=\"$url\">$url</a></mark>$tail</p>")
+            doTest(markdown = "~~$url~~$tail", html = "<p><span class=\"user-del\"><a href=\"$url\">$url</a></span>$tail</p>")
+        }
+    }
+
+    @Test
+    fun testAutolinkWithNestedParenthesesAndDollarOrEqualsSignInside() {
+        for (url in listOf(
+            "https://example.com/Products?\$filter=contains(tolower(Name),'x')&\$top=5",
+            "https://example.com/Orders(Id=1,Items(Sku=(2)))/\$value",
+            "https://example.com/?f=(a:(b:c))&q==1"
+        )) {
+            val escaped = url.replace("&", "&amp;")
+            doTest(markdown = "$url tail", html = "<p><a href=\"$escaped\">$escaped</a> tail</p>")
+            doTest(markdown = "[x]($url)y", html = "<p><a href=\"$escaped\">x</a>y</p>")
+        }
+    }
+
+    // Without nested parentheses the grammar matches the whole link, and a "$" or "=" at its end is a part of it
+    @Test
+    fun testAutolinkWithoutNestedParenthesesEndsWithDollarOrEqualsSign() {
+        for (url in listOf("https://example.com/a_(b)?c=", "https://example.com/a_(b)\$")) {
+            doTest(markdown = "$url d", html = "<p><a href=\"$url\">$url</a> d</p>")
+            doTest(markdown = "($url)", html = "<p>(<a href=\"$url\">$url</a>)</p>")
+        }
+    }
+
+    // A character that ends the added part doesn't matter if the grammar has matched it
+    @Test
+    fun testAutolinkWithDelimiterBeforeNestedParentheses() {
+        for ((char, href, text) in listOf(
+            Triple("|", "%7C", "|"),
+            Triple(">", "&gt;", "&gt;"),
+            Triple("\"", "&quot;", "&quot;"),
+            Triple("`", "%60", "`"),
+            Triple("[", "[", "["),
+            Triple("]", "]", "]"),
+            Triple("\\", "%5C", "\\")
+        )) {
+            doTest(
+                markdown = "https://example.com/x${char}y_(b_(c)) tail",
+                html = "<p><a href=\"https://example.com/x${href}y_(b_(c))\">https://example.com/x${text}y_(b_(c))</a> tail</p>"
+            )
+        }
+        for (url in listOf("https://example.com/?q[]=1&f=(a:(b:c))", "https://example.com/(a(b(c[d])))")) {
+            val escaped = url.replace("&", "&amp;")
+            doTest(markdown = "$url tail", html = "<p><a href=\"$escaped\">$escaped</a> tail</p>")
+            doTest(markdown = "[x]($url)y", html = "<p><a href=\"$escaped\">x</a>y</p>")
+        }
+    }
+
+    // A quote or a backtick at the end of what the grammar matches is no part of the link, even if a "(" is open
+    @Test
+    fun testAutolinkWithUnclosedParenthesisBeforeClosingQuoteOrBacktick() {
+        val url = "https://example.com/((a)"
+        doTest(markdown = "[x](/u \"$url.\")", html = "<p><a href=\"/u\" title=\"$url.\">x</a></p>")
+        doTest(markdown = "`$url`&amp;)", html = "<p><code>$url</code>&amp;)</p>")
+        doTest(markdown = "$url//\") b", html = "<p><a href=\"$url//\">$url//</a>&quot;) b</p>")
+    }
+
+    @Test
+    fun testAutolinkWithSlashesBeforeUnmatchedClosingParenthesis() {
+        val url = "https://example.com/a_(b)/"
+        doTest(markdown = "$url/) b", html = "<p><a href=\"$url\">$url</a>/) b</p>")
+    }
+
     private fun doPlainParagraphTests(vararg markdowns: String) {
         markdowns.forEach { markdown ->
             doTest(markdown = markdown, html = "<p>$markdown</p>")
