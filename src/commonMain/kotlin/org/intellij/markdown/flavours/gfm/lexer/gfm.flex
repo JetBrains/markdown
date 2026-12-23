@@ -210,10 +210,14 @@ import org.intellij.markdown.lexer.GeneratedLexer;
   // of the link, the link goes on up to the end of the path or to a ")" that closes nothing
   private void extendAutolink() {
       if (zzMarkedPos >= zzEndRead || zzBuffer.charAt(zzMarkedPos) != ')') return;
+      // Don't go past a backtick that may close a code span. The length of the run is not compared, as
+      // codeSpanOpenerLength is only that of the first unclosed opener, and the run may close a later one
+      if (codeSpanOpenerLength != 0 && countChars(yytext(), '`') > 0) return;
       int depth = countChars(yytext(), '(') - countChars(yytext(), ')');
       while (zzMarkedPos < zzEndRead) {
           char c = zzBuffer.charAt(zzMarkedPos);
           if (c == '<' || Character.isWhitespace(c) || Character.isSpaceChar(c)) return;
+          if (codeSpanOpenerLength != 0 && c == '`') return;
           if (c == ']' && zzMarkedPos + 1 < zzEndRead && "[(".indexOf(zzBuffer.charAt(zzMarkedPos + 1)) != -1) return;
           if (c == '(') depth++;
           if (c == ')' && --depth < 0) return;

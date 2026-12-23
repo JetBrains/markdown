@@ -209,10 +209,14 @@ class _GFMLexer : GeneratedLexer {
     // of the link, the link goes on up to the end of the path or to a ")" that closes nothing
     private fun extendAutolink() {
         if (zzMarkedPos >= zzEndRead || zzBuffer[zzMarkedPos] != ')') return
+        // Don't go past a backtick that may close a code span. The length of the run is not compared, as
+        // codeSpanOpenerLength is only that of the first unclosed opener, and the run may close a later one
+        if (codeSpanOpenerLength != 0 && countChars(yytext(), '`') > 0) return
         var depth = countChars(yytext(), '(') - countChars(yytext(), ')')
         while (zzMarkedPos < zzEndRead) {
             val c = zzBuffer[zzMarkedPos]
             if (c == '<' || c.isWhitespace()) return
+            if (codeSpanOpenerLength != 0 && c == '`') return
             if (c == ']' && zzMarkedPos + 1 < zzEndRead && zzBuffer[zzMarkedPos + 1] in "[(") return
             if (c == '(') depth++
             if (c == ')' && --depth < 0) return

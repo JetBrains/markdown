@@ -323,6 +323,25 @@ class GfmTest: SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescriptor(
             doTest(markdown = "$url$tail", html = "<p><a href=\"$url\">$url</a>$tail</p>")
             doTest(markdown = "$url/d$tail", html = "<p><a href=\"$url/d\">$url/d</a>$tail</p>")
         }
+        doTest(markdown = "$url*emph*", html = "<p><a href=\"$url*emph\">$url*emph</a>*</p>")
+    }
+
+    // The backticks that close a code span must not become a part of the link
+    @Test
+    fun testAutolinkWithNestedParenthesesInCodeSpan() {
+        val url = "https://example.com/a_(b_(c))"
+        doTest(markdown = "`$url`x)", html = "<p><code>$url</code>x)</p>")
+        doTest(markdown = "``$url`d``x)", html = "<p><code>$url`d</code>x)</p>")
+        doTest(markdown = "`https://example.com/a_(b_(c)`)", html = "<p><code>https://example.com/a_(b_(c)</code>)</p>")
+        // The first opener is never closed, the second one is
+        doTest(markdown = "`` a `$url`x)", html = "<p>`` a <code>$url</code>x)</p>")
+    }
+
+    @Test
+    fun testAutolinkWithNestedParenthesesAfterUnclosedCodeSpanOpener() {
+        val url = "https://example.com/a_(b_(c))"
+        doTest(markdown = "`$url", html = "<p>`<a href=\"$url\">$url</a></p>")
+        doTest(markdown = "`a $url/d b", html = "<p>`a <a href=\"$url/d\">$url/d</a> b</p>")
     }
 
     // The grammar takes a ")" after a "]" as plain text, but it counts as a closing one all the same
