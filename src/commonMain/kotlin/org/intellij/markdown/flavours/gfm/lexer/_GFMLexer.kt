@@ -205,23 +205,21 @@ class _GFMLexer : GeneratedLexer {
         return c in 'a'..'z' || c in 'A'..'Z' || c in '0'..'9'
     }
 
-    // The grammar can't count parentheses: its match ends at the second ")" in a row. If that one closes a "("
-    // of the link, the link goes on up to the end of the path or to a ")" that closes nothing
+    // The grammar can't count parentheses: its match ends before the second ")" in a row. Count from the start of the
+    // link and go on up to whitespace, a ")" that closes nothing, or one of <>"`|[]\, which a URL has to escape in its
+    // path and query (RFC 3986). A match that contains one of them already, or isn't followed by a ")", stays as it is
     private fun extendAutolink() {
         if (zzMarkedPos >= zzEndRead || zzBuffer[zzMarkedPos] != ')') return
-        // Don't go past a backtick that may close a code span. The length of the run is not compared, as
-        // codeSpanOpenerLength is only that of the first unclosed opener, and the run may close a later one
-        if (codeSpanOpenerLength != 0 && countChars(yytext(), '`') > 0) return
-        var depth = countChars(yytext(), '(') - countChars(yytext(), ')')
-        while (zzMarkedPos < zzEndRead) {
-            val c = zzBuffer[zzMarkedPos]
-            if (c == '<' || c.isWhitespace()) return
-            if (codeSpanOpenerLength != 0 && c == '`') return
-            if (c == ']' && zzMarkedPos + 1 < zzEndRead && zzBuffer[zzMarkedPos + 1] in "[(") return
+        var end = tokenStart
+        var depth = 0
+        while (end < zzEndRead) {
+            val c = zzBuffer[end]
+            if (c.isWhitespace() || c in "<>\"`|[]\\") break
             if (c == '(') depth++
-            if (c == ')' && --depth < 0) return
-            zzMarkedPos++
+            if (c == ')' && --depth < 0) break
+            end++
         }
+        zzMarkedPos = maxOf(zzMarkedPos, end)
     }
 
     private fun pushbackAutolink() {

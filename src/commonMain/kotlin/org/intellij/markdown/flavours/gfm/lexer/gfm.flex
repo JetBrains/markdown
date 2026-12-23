@@ -206,23 +206,21 @@ import org.intellij.markdown.lexer.GeneratedLexer;
       return c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9';
   }
 
-  // The grammar can't count parentheses: its match ends at the second ")" in a row. If that one closes a "("
-  // of the link, the link goes on up to the end of the path or to a ")" that closes nothing
+  // The grammar can't count parentheses: its match ends before the second ")" in a row. Count from the start of the
+  // link and go on up to whitespace, a ")" that closes nothing, or one of <>"`|[]\, which a URL has to escape in its
+  // path and query (RFC 3986). A match that contains one of them already, or isn't followed by a ")", stays as it is
   private void extendAutolink() {
       if (zzMarkedPos >= zzEndRead || zzBuffer.charAt(zzMarkedPos) != ')') return;
-      // Don't go past a backtick that may close a code span. The length of the run is not compared, as
-      // codeSpanOpenerLength is only that of the first unclosed opener, and the run may close a later one
-      if (codeSpanOpenerLength != 0 && countChars(yytext(), '`') > 0) return;
-      int depth = countChars(yytext(), '(') - countChars(yytext(), ')');
-      while (zzMarkedPos < zzEndRead) {
-          char c = zzBuffer.charAt(zzMarkedPos);
-          if (c == '<' || Character.isWhitespace(c) || Character.isSpaceChar(c)) return;
-          if (codeSpanOpenerLength != 0 && c == '`') return;
-          if (c == ']' && zzMarkedPos + 1 < zzEndRead && "[(".indexOf(zzBuffer.charAt(zzMarkedPos + 1)) != -1) return;
+      int end = getTokenStart();
+      int depth = 0;
+      while (end < zzEndRead) {
+          char c = zzBuffer.charAt(end);
+          if (Character.isWhitespace(c) || Character.isSpaceChar(c) || "<>\"`|[]\\".indexOf(c) != -1) break;
           if (c == '(') depth++;
-          if (c == ')' && --depth < 0) return;
-          zzMarkedPos++;
+          if (c == ')' && --depth < 0) break;
+          end++;
       }
+      zzMarkedPos = Math.max(zzMarkedPos, end);
   }
 
   private void pushbackAutolink() {
