@@ -42,7 +42,7 @@ open class CommonMarkFlavourDescriptor(protected val useSafeLinks: Boolean = tru
                     ImageParser(),
                     InlineLinkParser(),
                     ReferenceLinkParser(),
-                    EmphasisLikeParser(EmphStrongDelimiterParser())
+                    EmphasisLikeParser(EmphStrongDelimiterParser(symbolsArePunctuation = true))
             )
         }
     }
