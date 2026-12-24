@@ -1,6 +1,7 @@
 # IntelliJ Markdown Changelog
 
 ## [Unreleased]
+- Parse `[a](<https://example.com>)` as an inline link to `https://example.com` instead of taking its `<...>` destination as an autolink, also in images and in links around images
 - Render reference links correctly when generating HTML from a `StreamingMarkdownFile` root
 - Keep the document length in sync with the tree during cancellation checks and reject recursive appends to the same streaming file
 - Drop the indentation of paragraph continuation lines from the rendered HTML (CommonMark examples 40, 192 and 193)
