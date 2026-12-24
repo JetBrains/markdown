@@ -79,6 +79,6 @@ open class CodeFenceProvider: MarkerBlockProvider<MarkerProcessor.StateInfo> {
     }
 
     companion object {
-        private val REGEX: Regex = Regex("^ {0,3}(~~~+|```+)([^`]*)$")
+        private val REGEX: Regex = Regex("^ {0,3}(~~~+|```+(?=[^`]*$))([^\\n]*)$")
     }
 }

@@ -889,7 +889,6 @@ class CommonMarkSpecTest : SpecTest(org.intellij.markdown.flavours.commonmark.Co
     )
 
     @Test
-    @Ignore
     fun testFencedCodeBlocksExample146() = doTest(
             markdown = "~~~ aa ``` ~~~\nfoo\n~~~\n",
             html = "<pre><code class=\"language-aa\">foo\n</code></pre>\n"
