@@ -5,8 +5,15 @@ import org.intellij.markdown.MarkdownTokenTypes
 import org.intellij.markdown.parser.sequentialparsers.DelimiterParser
 import org.intellij.markdown.parser.sequentialparsers.SequentialParser
 import org.intellij.markdown.parser.sequentialparsers.TokensCache
+import org.intellij.markdown.parser.sequentialparsers.isUnicodePunctuationOrSymbol
 
-class EmphStrongDelimiterParser: DelimiterParser() {
+class EmphStrongDelimiterParser(private val symbolsArePunctuation: Boolean = false): DelimiterParser() {
+    override fun isPunctuation(info: TokensCache.Iterator, lookup: Int): Boolean {
+        return super.isPunctuation(info, lookup) ||
+            symbolsArePunctuation &&
+            isUnicodePunctuationOrSymbol(if (lookup < 0) info.codePointBefore() else info.codePointAfter())
+    }
+
     override fun scan(tokens: TokensCache, iterator: TokensCache.Iterator, delimiters: MutableList<Info>): Int {
         if (iterator.type != MarkdownTokenTypes.EMPH) {
             return 0

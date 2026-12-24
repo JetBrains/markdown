@@ -2,6 +2,7 @@ package org.intellij.markdown.parser.sequentialparsers
 
 import org.intellij.markdown.IElementType
 import org.intellij.markdown.lexer.Compat.assert
+import org.intellij.markdown.lexer.Compat.toCodePoint
 import org.intellij.markdown.lexer.TokenInfo
 
 abstract class TokensCache {
@@ -138,6 +139,18 @@ abstract class TokensCache {
                 val pos = if (steps > 0) rawStart(steps) else rawStart(steps + 1) - 1
                 return getRawCharAt(pos)
             }
+        }
+
+        fun codePointBefore(): Int {
+            val low = getRawCharAt(start - 1)
+            val high = getRawCharAt(start - 2)
+            return if (low.isLowSurrogate() && high.isHighSurrogate()) toCodePoint(high, low) else low.code
+        }
+
+        fun codePointAfter(): Int {
+            val high = getRawCharAt(end)
+            val low = getRawCharAt(end + 1)
+            return if (high.isHighSurrogate() && low.isLowSurrogate()) toCodePoint(high, low) else high.code
         }
 
         override fun toString(): String {

@@ -72,11 +72,11 @@ abstract class DelimiterParser {
         val isRightFlanking = isRightFlankingRun(tokens, left, right)
         val canOpen = when {
             canSplitText -> isLeftFlanking
-            else -> isLeftFlanking && (!isRightFlanking || SequentialParserUtil.isPunctuation(left, -1))
+            else -> isLeftFlanking && (!isRightFlanking || isPunctuation(left, -1))
         }
         val canClose = when {
             canSplitText -> isRightFlanking
-            else -> isRightFlanking && (!isLeftFlanking || SequentialParserUtil.isPunctuation(right, 1))
+            else -> isRightFlanking && (!isLeftFlanking || isPunctuation(right, 1))
         }
         return canOpen to canClose
     }
