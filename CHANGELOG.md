@@ -31,6 +31,7 @@
 - Parse a paragraph of several lines followed by `---` or `===` as one setext heading, as required by CommonMark, instead of a paragraph and a thematic break or literal `===`
 - Keep a line without `>` right after the title of a GitHub alert in the alert, as GitHub does, if it can continue a paragraph (#270)
 - Don't parse a line with only spaces or tabs followed by `---`, `-` or `===` as an empty setext heading (#297)
+- Parse a `~~~` code fence whose info string contains backticks, such as `~~~ aa ``` ~~~`, as a code fence, since only the info string of a backtick fence may not contain them
 
 ## [0.7.18]
 

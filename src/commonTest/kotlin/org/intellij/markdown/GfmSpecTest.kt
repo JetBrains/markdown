@@ -703,7 +703,6 @@ class GfmSpecTest : SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescri
     )
 
     @Test
-    @Ignore
     fun testFencedCodeBlocksExample116() = doTest(
             markdown = "~~~ aa ``` ~~~\nfoo\n~~~\n",
             html = "<pre><code class=\"language-aa\">foo\n</code></pre>\n"
