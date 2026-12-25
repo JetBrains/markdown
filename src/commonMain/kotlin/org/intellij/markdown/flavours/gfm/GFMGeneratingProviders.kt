@@ -50,7 +50,7 @@ internal class CheckedListItemGeneratingProvider : SimpleTagProvider("li") {
         if (checkBoxElement != null) {
             listItemClass = "class=\"task-list-item\""
             val checkedString = getIsCheckedString(checkBoxElement, text)
-            inputHtml = "<input type=\"checkbox\" class=\"task-list-item-checkbox\"$checkedString disabled />"
+            inputHtml = "<input type=\"checkbox\" class=\"task-list-item-checkbox\"$checkedString disabled${visitor.voidTagEnd}"
         } else {
             listItemClass = null
             inputHtml = ""

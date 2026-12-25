@@ -32,17 +32,36 @@ class HtmlGenerator(private val markdownText: String,
     @Deprecated("To be removed, pass custom visitor instead",
             ReplaceWith("generateHtml(HtmlGeneratingVisitor)"))
     fun generateHtml(customizer: AttributesCustomizer): String {
+        htmlString.clear()
         HtmlGeneratingVisitor(DefaultTagRenderer(customizer, includeSrcPositions)).visitNode(root)
         return htmlString.toString()
     }
 
     fun generateHtml(tagRenderer: TagRenderer =
                              DefaultTagRenderer(DUMMY_ATTRIBUTES_CUSTOMIZER, includeSrcPositions)): String {
+        htmlString.clear()
         HtmlGeneratingVisitor(tagRenderer).visitNode(root)
         return htmlString.toString()
     }
 
+    /** Pass false to emit HTML void tags such as <br> without the default XHTML trailing slash. */
+    fun generateHtml(selfClosingTags: Boolean): String {
+        val renderer = DefaultTagRenderer(DUMMY_ATTRIBUTES_CUSTOMIZER, includeSrcPositions)
+        htmlString.clear()
+        HtmlGeneratingVisitor(renderer, selfClosingTags).visitNode(root)
+        return htmlString.toString()
+    }
+
     inner class HtmlGeneratingVisitor(private val tagRenderer: TagRenderer) : RecursiveVisitor() {
+        private var selfClosingTags = true
+
+        internal constructor(tagRenderer: TagRenderer, selfClosingTags: Boolean) : this(tagRenderer) {
+            this.selfClosingTags = selfClosingTags
+        }
+
+        internal val voidTagEnd: String
+            get() = if (selfClosingTags) " />" else ">"
+
         /** How many nodes that render a paragraph's inline content are being rendered right now. */
         private var paragraphContentDepth = 0
 
@@ -101,7 +120,7 @@ class HtmlGenerator(private val markdownText: String,
                                 tagName: CharSequence,
                                 vararg attributes: CharSequence?,
                                 autoClose: Boolean = false) {
-            htmlString.append(tagRenderer.openTag(node, tagName, *attributes, autoClose = autoClose))
+            htmlString.append(tagRenderer.openTag(node, tagName, *attributes, autoClose = autoClose && selfClosingTags))
         }
 
         fun consumeTagClose(tagName: CharSequence) {
