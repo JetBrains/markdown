@@ -7,7 +7,7 @@ object Compat {
     private const val MIN_HIGH_SURROGATE = '\uD800'
     private const val MIN_LOW_SURROGATE = '\uDC00'
 
-    fun CharSequence.forEachCodePoint(f: (Int) -> Unit) {
+    inline fun CharSequence.forEachCodePoint(f: (Int) -> Unit) {
         var offset = 0
         while (offset < length) {
             val codePoint = codePointAt(this, offset)
