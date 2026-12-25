@@ -31,6 +31,7 @@
 - Parse a paragraph of several lines followed by `---` or `===` as one setext heading, as required by CommonMark, instead of a paragraph and a thematic break or literal `===`
 - Keep a line without `>` right after the title of a GitHub alert in the alert, as GitHub does, if it can continue a paragraph (#270)
 - Don't parse a line with only spaces or tabs followed by `---`, `-` or `===` as an empty setext heading (#297)
+- Keep `(`, `)`, `[`, `]` and `!` in the `alt` text of an image, as in `![Sales (2026)](a.png)`, and use only the text of links and images nested in it, not their destinations
 
 ## [0.7.18]
 

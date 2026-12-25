@@ -6,6 +6,8 @@ import org.intellij.markdown.MarkdownTokenTypes
 import org.intellij.markdown.ast.*
 import org.intellij.markdown.ast.impl.ListCompositeNode
 import org.intellij.markdown.ast.impl.ListItemCompositeNode
+import org.intellij.markdown.flavours.gfm.GFMElementTypes
+import org.intellij.markdown.flavours.gfm.GFMTokenTypes
 import org.intellij.markdown.html.entities.EntityConverter
 import org.intellij.markdown.lexer.Compat.assert
 import org.intellij.markdown.parser.LinkMap
@@ -338,35 +340,74 @@ open class ImageGeneratingProvider(linkMap: LinkMap, baseURI: URI?) : LinkGenera
     override fun renderLink(visitor: HtmlGenerator.HtmlGeneratingVisitor, text: String, node: ASTNode, info: RenderInfo) {
         visitor.consumeTagOpen(node, "img",
                 "src=\"${makeAbsoluteUrl(info.destination)}\"",
-                "alt=\"${getPlainTextFrom(info.label, text)}\"",
+                "alt=\"${getLabelText(info.label, text)}\"",
                 info.title?.let { "title=\"$it\"" },
                 autoClose = true)
     }
 
+    /** Collects what the label would show as text: the delimiters of nested inlines and the targets of nested links are left out. */
     private fun getPlainTextFrom(node: ASTNode, text: String): CharSequence {
-        return when {
-            node.type == MarkdownElementTypes.LINK_DESTINATION -> REGEX.replace(node.getTextInNode(text), "")
-            node is LeafASTNode -> {
-                if (isMarkupToken(node.type)) "" else HtmlGenerator.leafText(text, node)
-            }
-            else -> node.children.joinToString(separator = "") {
-                getPlainTextFrom(it, text)
-            }
+        if (node is LeafASTNode) return HtmlGenerator.leafText(text, node)
+
+        getNestedLinkInfo(node, text)?.let { return getLabelText(it.label, text) }
+
+        return when (node.type) {
+            MarkdownElementTypes.CODE_SPAN -> getCodeSpanText(node, text)
+            MarkdownElementTypes.EMPH,
+            MarkdownElementTypes.AUTOLINK -> getPlainTextFrom(node.children.dropDelimiters(1), text)
+            MarkdownElementTypes.STRONG -> getPlainTextFrom(node.children.dropDelimiters(2), text)
+            GFMElementTypes.STRIKETHROUGH -> getPlainTextFrom(node.children.dropDelimiters(GFMTokenTypes.TILDE), text)
+            GFMElementTypes.HIGHLIGHT -> getPlainTextFrom(node.children.dropDelimiters(GFMTokenTypes.EQUALS), text)
+            else -> getPlainTextFrom(node.children, text)
         }
     }
 
-    private fun isMarkupToken(type: IElementType): Boolean {
-        return type == MarkdownTokenTypes.EMPH ||
-                type == MarkdownTokenTypes.BACKTICK ||
-                type == MarkdownTokenTypes.ESCAPED_BACKTICKS ||
-                type == MarkdownTokenTypes.EXCLAMATION_MARK ||
-                type == MarkdownTokenTypes.LBRACKET ||
-                type == MarkdownTokenTypes.RBRACKET ||
-                type == MarkdownTokenTypes.LPAREN ||
-                type == MarkdownTokenTypes.RPAREN
+    private fun getPlainTextFrom(nodes: List<ASTNode>, text: String): String {
+        return nodes.withIndex().joinToString(separator = "") { (index, node) ->
+            // An image nested in the label of another one is parsed as `!` and a link
+            val isNestedImageMarker = node.type == MarkdownTokenTypes.EXCLAMATION_MARK
+                    && nodes.getOrNull(index + 1)?.let { getNestedLinkInfo(it, text) } != null
+            if (isNestedImageMarker) "" else getPlainTextFrom(node, text)
+        }
+    }
+
+    private fun getNestedLinkInfo(node: ASTNode, text: String): RenderInfo? {
+        return when (node.type) {
+            MarkdownElementTypes.INLINE_LINK -> inlineLinkProvider.getRenderInfo(text, node)
+            MarkdownElementTypes.FULL_REFERENCE_LINK,
+            MarkdownElementTypes.SHORT_REFERENCE_LINK -> referenceLinkProvider.getRenderInfo(text, node)
+            else -> null
+        }
+    }
+
+    /** The text of a `LINK_TEXT` or `LINK_LABEL` without its brackets. */
+    private fun getLabelText(label: ASTNode, text: String): String {
+        return getPlainTextFrom(label.children.dropDelimiters(1), text)
+    }
+
+    private fun getCodeSpanText(node: ASTNode, text: String): String {
+        val content = node.children.dropDelimiters(1)
+            .joinToString(separator = "") { HtmlGenerator.leafText(text, it, false) }
+            .replace(LINE_ENDING_REGEX, " ")
+        return if (content.isBlank()) content else content.removeSurrounding(" ", " ")
+    }
+
+    private fun List<ASTNode>.dropDelimiters(count: Int): List<ASTNode> {
+        return if (size >= 2 * count) subList(count, size - count) else this
+    }
+
+    private fun List<ASTNode>.dropDelimiters(type: IElementType): List<ASTNode> {
+        var count = 0
+        while (2 * (count + 1) <= size && this[count].type == type && this[size - 1 - count].type == type) {
+            count++
+        }
+        return dropDelimiters(count)
     }
 
     companion object {
+        @Deprecated("ImageGeneratingProvider no longer uses it")
         val REGEX = Regex("[^a-zA-Z0-9 ]")
+
+        private val LINE_ENDING_REGEX = Regex("\\r\\n?|\\n")
     }
 }

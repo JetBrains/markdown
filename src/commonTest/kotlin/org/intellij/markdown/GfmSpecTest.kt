@@ -3228,7 +3228,6 @@ class GfmSpecTest : SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescri
     )
 
     @Test
-    @Ignore
     fun testLinksExample528() = doTest(
             markdown = "![[[foo](uri1)](uri2)](uri3)\n",
             html = "<p><img src=\"uri3\" alt=\"[foo](uri2)\" /></p>\n"
@@ -3561,14 +3560,12 @@ class GfmSpecTest : SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescri
     )
 
     @Test
-    @Ignore
     fun testImagesExample582() = doTest(
             markdown = "![foo ![bar](/url)](/url2)\n",
             html = "<p><img src=\"/url2\" alt=\"foo bar\" /></p>\n"
     )
 
     @Test
-    @Ignore
     fun testImagesExample583() = doTest(
             markdown = "![foo [bar](/url)](/url2)\n",
             html = "<p><img src=\"/url2\" alt=\"foo bar\" /></p>\n"

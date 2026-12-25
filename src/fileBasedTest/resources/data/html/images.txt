@@ -4,7 +4,7 @@
 <p>
 <img src="train.jpg" alt="foo bar" title="train &amp; tracks" style="max-width: 100%" /></p>
 <p>
-<img src="/url2" alt="foo barurl" style="max-width: 100%" /></p>
+<img src="/url2" alt="foo bar" style="max-width: 100%" /></p>
 <p>
 <img src="/url" alt="" style="max-width: 100%" /></p>
 <p>
