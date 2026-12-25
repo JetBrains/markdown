@@ -3162,7 +3162,6 @@ class CommonMarkSpecTest : SpecTest(org.intellij.markdown.flavours.commonmark.Co
     )
 
     @Test
-    @Ignore
     fun testLinksExample519() = doTest(
             markdown = "![[[foo](uri1)](uri2)](uri3)\n",
             html = "<p><img src=\"uri3\" alt=\"[foo](uri2)\" /></p>\n"
@@ -3495,14 +3494,12 @@ class CommonMarkSpecTest : SpecTest(org.intellij.markdown.flavours.commonmark.Co
     )
 
     @Test
-    @Ignore
     fun testImagesExample573() = doTest(
             markdown = "![foo ![bar](/url)](/url2)\n",
             html = "<p><img src=\"/url2\" alt=\"foo bar\" /></p>\n"
     )
 
     @Test
-    @Ignore
     fun testImagesExample574() = doTest(
             markdown = "![foo [bar](/url)](/url2)\n",
             html = "<p><img src=\"/url2\" alt=\"foo bar\" /></p>\n"
