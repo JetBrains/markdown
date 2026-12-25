@@ -152,13 +152,13 @@ open class CommonMarkFlavourDescriptor(protected val useSafeLinks: Boolean = tru
 
             MarkdownTokenTypes.HORIZONTAL_RULE to object : GeneratingProvider {
                 override fun processNode(visitor: HtmlGenerator.HtmlGeneratingVisitor, text: String, node: ASTNode) {
-                    visitor.consumeHtml("<hr />")
+                    visitor.consumeHtml("<hr${visitor.voidTagEnd}")
                 }
 
             },
             MarkdownTokenTypes.HARD_LINE_BREAK to object : GeneratingProvider {
                 override fun processNode(visitor: HtmlGenerator.HtmlGeneratingVisitor, text: String, node: ASTNode) {
-                    visitor.consumeHtml("<br />")
+                    visitor.consumeHtml("<br${visitor.voidTagEnd}")
                 }
             },
 
