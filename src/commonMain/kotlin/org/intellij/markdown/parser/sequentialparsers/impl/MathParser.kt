@@ -3,6 +3,7 @@ package org.intellij.markdown.parser.sequentialparsers.impl
 import org.intellij.markdown.MarkdownTokenTypes
 import org.intellij.markdown.flavours.gfm.GFMElementTypes
 import org.intellij.markdown.flavours.gfm.GFMTokenTypes
+import org.intellij.markdown.flavours.gfm.lexer.LatexDelimiterLexer
 import org.intellij.markdown.html.isPunctuation
 import org.intellij.markdown.html.isWhitespace
 import org.intellij.markdown.parser.sequentialparsers.RangesListBuilder
@@ -15,7 +16,7 @@ class MathParser : SequentialParser {
         val delegateIndices = RangesListBuilder()
         var iterator = tokens.RangesListIterator(rangesToGlue)
 
-        while (iterator.type != null && iterator.type != GFMTokenTypes.DOLLAR) {
+        while (iterator.type != null && !iterator.isPotentialOpener()) {
             delegateIndices.put(iterator.index)
             iterator = iterator.advance()
         }
@@ -32,10 +33,10 @@ class MathParser : SequentialParser {
                 continue
             }
 
-            val endIndex = when {
-                iterator.type != GFMTokenTypes.DOLLAR -> -1
-                canOpenMath(iterator) -> nextClosers[iterator.index]
-                else -> findProtectedMathEnd(tokens, iterator)
+            val endIndex = if (iterator.type == GFMTokenTypes.DOLLAR && !canOpenMath(iterator)) {
+                findProtectedMathEnd(tokens, iterator)
+            } else {
+                nextClosers[iterator.index]
             }
             if (endIndex != -1) {
                 while (linkRangeIndex < ranges.size && iterator.index > ranges[linkRangeIndex].last) {
@@ -44,7 +45,7 @@ class MathParser : SequentialParser {
 
                 val isInsideLink = linkRangeIndex < ranges.size && iterator.index >= ranges[linkRangeIndex].first
                 if (!isInsideLink) {
-                    if (iterator.length == 1) {
+                    if (iterator.type == LatexDelimiterLexer.INLINE_OPEN || iterator.length == 1) {
                         result.withNode(SequentialParser.Node(iterator.index..endIndex + 1, GFMElementTypes.INLINE_MATH))
                     } else {
                         result.withNode(SequentialParser.Node(iterator.index..endIndex + 1, GFMElementTypes.BLOCK_MATH))
@@ -59,6 +60,13 @@ class MathParser : SequentialParser {
         }
 
         return result.withFurtherProcessing(delegateIndices.get())
+    }
+
+    private fun TokensCache.Iterator.isPotentialOpener(): Boolean {
+        return when (type) {
+            GFMTokenTypes.DOLLAR, LatexDelimiterLexer.INLINE_OPEN, LatexDelimiterLexer.BLOCK_OPEN -> true
+            else -> false
+        }
     }
 
     private fun findProtectedMathEnd(tokens: TokensCache, iterator: TokensCache.RangesListIterator): Int {
@@ -84,21 +92,29 @@ class MathParser : SequentialParser {
     ): IntArray {
         val result = IntArray(tokens.filteredTokens.size) { -1 }
         val nextClosingByLength = HashMap<Int, Int>()
+        var nextInlineClose = -1
+        var nextBlockClose = -1
         var linkRangeIndex = linkRanges.lastIndex
 
         for (range in rangesToGlue.asReversed()) {
             for (index in range.last downTo range.first) {
                 val iterator = tokens.Iterator(index)
-                if (iterator.type != GFMTokenTypes.DOLLAR) continue
 
                 while (linkRangeIndex >= 0 && index < linkRanges[linkRangeIndex].first) {
                     linkRangeIndex--
                 }
                 val isInsideLink = linkRangeIndex >= 0 && index <= linkRanges[linkRangeIndex].last
 
-                result[index] = nextClosingByLength[iterator.length] ?: -1
-                if (!isInsideLink && canCloseMath(iterator)) {
-                    nextClosingByLength[iterator.length] = index
+                if (isInsideLink) continue
+                when (iterator.type) {
+                    LatexDelimiterLexer.INLINE_OPEN -> result[index] = nextInlineClose
+                    LatexDelimiterLexer.BLOCK_OPEN -> result[index] = nextBlockClose
+                    LatexDelimiterLexer.INLINE_CLOSE -> nextInlineClose = index
+                    LatexDelimiterLexer.BLOCK_CLOSE -> nextBlockClose = index
+                    GFMTokenTypes.DOLLAR -> {
+                        result[index] = nextClosingByLength[iterator.length] ?: -1
+                        if (canCloseMath(iterator)) nextClosingByLength[iterator.length] = index
+                    }
                 }
             }
         }

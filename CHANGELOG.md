@@ -1,6 +1,7 @@
 # IntelliJ Markdown Changelog
 
 ## [Unreleased]
+- Add the optional `useLatexDelimiters` parameter to the GFM flavor for inline `\(...\)` and block `\[...\]` math
 - Render reference links correctly when generating HTML from a `StreamingMarkdownFile` root
 - Keep the document length in sync with the tree during cancellation checks and reject recursive appends to the same streaming file
 - Drop the indentation of paragraph continuation lines from the rendered HTML (CommonMark examples 40, 192 and 193)
