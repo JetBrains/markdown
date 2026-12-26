@@ -5,6 +5,8 @@ import org.intellij.markdown.MarkdownTokenTypes
 import org.intellij.markdown.ast.*
 import org.intellij.markdown.ast.impl.ListCompositeNode
 import org.intellij.markdown.ast.impl.ListItemCompositeNode
+import org.intellij.markdown.flavours.gfm.table.TableColumnAlignment
+import org.intellij.markdown.flavours.gfm.table.getTableColumnAlignments
 import org.intellij.markdown.html.GeneratingProvider
 import org.intellij.markdown.html.HtmlGenerator
 import org.intellij.markdown.html.InlineHolderGeneratingProvider
@@ -206,7 +208,7 @@ internal class TablesGeneratingProvider : GeneratingProvider {
     override fun processNode(visitor: HtmlGenerator.HtmlGeneratingVisitor, text: String, node: ASTNode) {
         assert(node.type == GFMElementTypes.TABLE)
 
-        val alignmentInfo = getAlignmentInfo(text, node)
+        val alignmentInfo = node.getTableColumnAlignments(text)
         var rowsPopulated = 0
 
         visitor.consumeTagOpen(node, "table")
@@ -233,7 +235,7 @@ internal class TablesGeneratingProvider : GeneratingProvider {
         visitor: HtmlGenerator.HtmlGeneratingVisitor,
         node: ASTNode,
         cellName: String,
-        alignmentInfo: List<Alignment>,
+        alignmentInfo: List<TableColumnAlignment>,
         rowNumber: Int,
     ) {
         val parityAttribute = if (rowNumber > 0 && rowNumber % 2 == 0) "class=\"intellij-row-even\"" else null
@@ -244,8 +246,11 @@ internal class TablesGeneratingProvider : GeneratingProvider {
                 throw IllegalStateException("Too many cells in a row! Should check parser.")
             }
 
-            val alignment = alignmentInfo[child.index]
-            val alignmentAttribute = if (alignment.isDefault) null else "align=\"${alignment.htmlName}\""
+            val alignmentAttribute = when (alignmentInfo[child.index]) {
+                TableColumnAlignment.DEFAULT, TableColumnAlignment.LEFT -> null
+                TableColumnAlignment.CENTER -> "align=\"center\""
+                TableColumnAlignment.RIGHT -> "align=\"right\""
+            }
 
             visitor.consumeTagOpen(child.value, cellName, alignmentAttribute)
             visitor.visitNode(child.value)
@@ -256,47 +261,5 @@ internal class TablesGeneratingProvider : GeneratingProvider {
             visitor.consumeHtml("<td></td>")
         }
         visitor.consumeTagClose("tr")
-    }
-
-    private fun getAlignmentInfo(text: String, node: ASTNode): List<Alignment> {
-        val separatorRow = node.findChildOfType(GFMTokenTypes.TABLE_SEPARATOR)
-            ?: throw IllegalStateException("Could not find table separator")
-
-        val result = ArrayList<Alignment>()
-
-        val cells = SPLIT_REGEX.split(separatorRow.getTextInNode(text))
-        for (i in cells.indices) {
-            val cell = cells[i]
-            if (!cell.isBlank() || i in 1..cells.lastIndex - 1) {
-                val trimmed = cell.trim()
-                val starts = trimmed.startsWith(':')
-                val ends = trimmed.endsWith(':')
-                result.add(
-                    if (starts && ends) {
-                        Alignment.CENTER
-                    } else if (starts) {
-                        Alignment.LEFT
-                    } else if (ends) {
-                        Alignment.RIGHT
-                    } else {
-                        DEFAULT_ALIGNMENT
-                    }
-                )
-            }
-        }
-        return result
-    }
-
-    enum class Alignment(val htmlName: String, val isDefault: Boolean) {
-        LEFT("left", true),
-        CENTER("center", false),
-        RIGHT("right", false)
-    }
-
-    companion object {
-        val DEFAULT_ALIGNMENT = Alignment.values().find { it.isDefault }
-            ?: throw IllegalStateException("Must be default alignment")
-
-        val SPLIT_REGEX = Regex("\\|")
     }
 }
