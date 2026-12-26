@@ -13,8 +13,10 @@ class LinkParserUtil {
      * up to their ends only to throw the result away, so text full of such candidates made inline
      * parsing quadratic (IJPL-96392). Given this index, the scans look the ends up instead.
      * It must be used only with iterators over the same [rangesToGlue].
+     * With [skipImages], a `[` right after `!` is not counted as a link start by [containsLink],
+     * for use before images are parsed, since a link may contain an image.
      */
-    class ScanIndex(tokens: TokensCache, rangesToGlue: List<IntRange>) {
+    class ScanIndex(tokens: TokensCache, rangesToGlue: List<IntRange>, private val skipImages: Boolean = false) {
         private val iterators = ArrayList<TokensCache.Iterator>().apply {
             var iterator: TokensCache.Iterator = tokens.RangesListIterator(rangesToGlue)
             while (iterator.type != null) {
@@ -64,6 +66,7 @@ class LinkParserUtil {
             val result = ArrayList<Int>()
             for (iterator in iterators) {
                 if (iterator.type == MarkdownTokenTypes.LBRACKET
+                        && !(skipImages && iterator.rawLookup(-1) == MarkdownTokenTypes.EXCLAMATION_MARK)
                         && (InlineLinkParser.parseInlineLinkTail(iterator, this) != null
                                 || ReferenceLinkParser.parseFullReferenceLinkLabel(iterator, this) != null)) {
                     result.add(iterator.index)
