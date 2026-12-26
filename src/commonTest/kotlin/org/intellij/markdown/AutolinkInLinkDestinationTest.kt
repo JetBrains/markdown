@@ -90,4 +90,10 @@ class AutolinkInLinkDestinationTest {
         markdown = "[`]`](<http://x.y/>)\n",
         html = "<p><a href=\"http://x.y/\"><code>]</code></a></p>\n"
     )
+
+    @Test
+    fun testAutolinkAfterFullReferenceImage() = doTest(
+        markdown = "![a][b](<http://x.y/>)\n\n[b]: /i.png\n",
+        html = "<p><img src=\"/i.png\" alt=\"a\" />(<a href=\"http://x.y/\">http://x.y/</a>)</p>\n"
+    )
 }

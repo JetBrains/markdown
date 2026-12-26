@@ -53,13 +53,20 @@ class AutolinkParser(private val typesAfterLT: List<IElementType>) : SequentialP
             val scanIndex = LinkParserUtil.ScanIndex(tokens, rangesToGlue, skipImages = true)
             val tails = ArrayList<IntRange>()
             var iterator: TokensCache.Iterator = tokens.RangesListIterator(rangesToGlue)
+            // The `[` of the label of a full reference image: `![a][b]`. It is not the start of a link.
+            val imageLabelStarts = HashSet<Int>()
             while (iterator.type != null) {
-                if (iterator.type == MarkdownTokenTypes.LBRACKET
-                        && (iterator.rawLookup(-1) == MarkdownTokenTypes.EXCLAMATION_MARK || !scanIndex.containsLink(iterator))) {
+                val isImage = iterator.rawLookup(-1) == MarkdownTokenTypes.EXCLAMATION_MARK
+                if (iterator.type == MarkdownTokenTypes.LBRACKET && iterator.index !in imageLabelStarts
+                        && (isImage || !scanIndex.containsLink(iterator))) {
                     val textEnd = scanIndex.matchingBracket(iterator)
                     val tail = InlineLinkParser.parseInlineLinkTail(iterator, scanIndex)
                     if (textEnd != null && tail != null) {
                         tails.add(textEnd.index..tail.iteratorPosition.index)
+                    } else if (isImage) {
+                        ReferenceLinkParser.parseFullReferenceLinkLabel(iterator, scanIndex)?.let {
+                            imageLabelStarts.add(textEnd!!.index + 1)
+                        }
                     }
                 }
                 iterator = iterator.advance()
