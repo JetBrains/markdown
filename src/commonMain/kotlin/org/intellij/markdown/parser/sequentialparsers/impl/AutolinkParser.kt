@@ -63,9 +63,12 @@ class AutolinkParser(private val typesAfterLT: List<IElementType>) : SequentialP
                     val tail = InlineLinkParser.parseInlineLinkTail(iterator, scanIndex)
                     if (textEnd != null && tail != null) {
                         tails.add(textEnd.index..tail.iteratorPosition.index)
-                    } else if (isImage) {
-                        ReferenceLinkParser.parseFullReferenceLinkLabel(iterator, scanIndex)?.let {
-                            imageLabelStarts.add(textEnd!!.index + 1)
+                    } else if (isImage && textEnd != null) {
+                        val isCollapsed = textEnd.rawLookup(1) == MarkdownTokenTypes.LBRACKET
+                                && textEnd.rawLookup(2) == MarkdownTokenTypes.RBRACKET
+                                && LinkParserUtil.parseLinkLabel(iterator) != null
+                        if (isCollapsed || ReferenceLinkParser.parseFullReferenceLinkLabel(iterator, scanIndex) != null) {
+                            imageLabelStarts.add(textEnd.index + 1)
                         }
                     }
                 }
