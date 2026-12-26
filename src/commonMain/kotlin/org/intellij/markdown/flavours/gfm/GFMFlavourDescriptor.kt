@@ -7,6 +7,7 @@ import org.intellij.markdown.ast.ASTNode
 import org.intellij.markdown.ast.getParentOfType
 import org.intellij.markdown.ast.getTextInNode
 import org.intellij.markdown.flavours.commonmark.CommonMarkFlavourDescriptor
+import org.intellij.markdown.flavours.gfm.lexer.LatexDelimiterLexer
 import org.intellij.markdown.flavours.gfm.lexer._GFMLexer
 import org.intellij.markdown.html.*
 import org.intellij.markdown.html.entities.EntityConverter
@@ -35,6 +36,8 @@ import org.intellij.markdown.parser.sequentialparsers.impl.*
  * See [Disallowed Raw HTML (extension)](https://github.github.com/gfm/#disallowed-raw-html-extension-)
  *
  * @param lazyContinuation `true` if an unmarked line may continue a paragraph inside a block quote.
+ *
+ * @param useLatexDelimiters recognize `\(...\)` and `\[...\]` as inline and block math within a paragraph.
  */
 open class GFMFlavourDescriptor(
         useSafeLinks: Boolean = true,
@@ -42,6 +45,7 @@ open class GFMFlavourDescriptor(
         private val makeHttpsAutoLinks: Boolean = false,
         private val useTagFilter: Boolean = false,
         private val lazyContinuation: Boolean = true,
+        private val useLatexDelimiters: Boolean = false,
 ) : CommonMarkFlavourDescriptor(useSafeLinks, absolutizeAnchorLinks) {
     /**
      * For ABI compatibility.
@@ -59,18 +63,33 @@ open class GFMFlavourDescriptor(
             useTagFilter: Boolean = false,
     ) : this(useSafeLinks, absolutizeAnchorLinks, makeHttpsAutoLinks, useTagFilter, lazyContinuation = true)
 
+    constructor(
+            useSafeLinks: Boolean = true,
+            absolutizeAnchorLinks: Boolean = false,
+            makeHttpsAutoLinks: Boolean = false,
+            useTagFilter: Boolean = false,
+            lazyContinuation: Boolean = true,
+    ) : this(useSafeLinks, absolutizeAnchorLinks, makeHttpsAutoLinks, useTagFilter, lazyContinuation, false)
+
     override val markerProcessorFactory: MarkerProcessorFactory =
             GFMMarkerProcessor.Factory.withLazyContinuation(lazyContinuation)
 
     override fun createInlinesLexer(): MarkdownLexer {
-        return MarkdownLexer(_GFMLexer())
+        val lexer = _GFMLexer()
+        return MarkdownLexer(if (useLatexDelimiters) LatexDelimiterLexer(lexer, mathParsers) else lexer)
+    }
+
+    private val mathParsers = object : SequentialParserManager() {
+        override fun getParserSequence(): List<SequentialParser> {
+            return listOf(AutolinkParser(listOf(MarkdownTokenTypes.AUTOLINK, MarkdownTokenTypes.EMAIL_AUTOLINK, GFMTokenTypes.GFM_AUTOLINK)),
+                    BacktickParser(),
+                    MathParser())
+        }
     }
 
     override val sequentialParserManager = object : SequentialParserManager() {
         override fun getParserSequence(): List<SequentialParser> {
-            return listOf(AutolinkParser(listOf(MarkdownTokenTypes.AUTOLINK, MarkdownTokenTypes.EMAIL_AUTOLINK, GFMTokenTypes.GFM_AUTOLINK)),
-                    BacktickParser(),
-                    MathParser(),
+            return mathParsers.getParserSequence() + listOf(
                     ImageParser(),
                     InlineLinkParser(),
                     ReferenceLinkParser(),
