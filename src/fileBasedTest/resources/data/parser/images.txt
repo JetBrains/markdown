@@ -34,7 +34,10 @@ Markdown:MARKDOWN_FILE
   Markdown:EOL('\n')
   Markdown:EOL('\n')
   Markdown:LINK_DEFINITION
-    Markdown:LINK_LABEL('[foo *bar*]')
+    Markdown:LINK_LABEL
+      Markdown:[('[')
+      Markdown:TEXT('foo *bar*')
+      Markdown:](']')
     WHITE_SPACE(': ')
     Markdown:LINK_DESTINATION('train.jpg')
     WHITE_SPACE(' ')

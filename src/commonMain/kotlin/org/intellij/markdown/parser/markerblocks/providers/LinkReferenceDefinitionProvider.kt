@@ -1,6 +1,7 @@
 package org.intellij.markdown.parser.markerblocks.providers
 
 import org.intellij.markdown.MarkdownElementTypes
+import org.intellij.markdown.MarkdownTokenTypes
 import org.intellij.markdown.parser.LookaheadText
 import org.intellij.markdown.parser.MarkerProcessor
 import org.intellij.markdown.parser.ProductionHolder
@@ -26,14 +27,15 @@ class LinkReferenceDefinitionProvider : MarkerBlockProvider<MarkerProcessor.Stat
             return emptyList()
         }
 
-        for ((i, range) in matchResult.withIndex()) {
-            val type = when (i) {
-                0 -> MarkdownElementTypes.LINK_LABEL
-                1 -> MarkdownElementTypes.LINK_DESTINATION
-                2 -> MarkdownElementTypes.LINK_TITLE
-                else -> throw AssertionError("There are no more than three groups in this regex")
-            }
-            productionHolder.addNode(addToRangeAndWiden(range, 0), type)
+        val (label, destination) = matchResult
+        // The matcher includes both brackets. Keep the definition's label content literal.
+        productionHolder.addNode(label.first..label.first + 1, MarkdownTokenTypes.LBRACKET)
+        productionHolder.addNode(label.first + 1..label.last, MarkdownTokenTypes.TEXT)
+        productionHolder.addNode(label.last..label.last + 1, MarkdownTokenTypes.RBRACKET)
+        productionHolder.addNode(addToRangeAndWiden(label, 0), MarkdownElementTypes.LINK_LABEL)
+        productionHolder.addNode(addToRangeAndWiden(destination, 0), MarkdownElementTypes.LINK_DESTINATION)
+        matchResult.getOrNull(2)?.let { title ->
+            productionHolder.addNode(addToRangeAndWiden(title, 0), MarkdownElementTypes.LINK_TITLE)
         }
 
         return listOf(LinkReferenceDefinitionMarkerBlock(stateInfo.currentConstraints, productionHolder.mark(),
