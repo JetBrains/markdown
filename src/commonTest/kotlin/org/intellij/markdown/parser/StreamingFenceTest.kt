@@ -25,6 +25,12 @@ class StreamingFenceTest {
     }
 
     @Test
+    fun carriageReturnsAndSplitCrLfMatchEveryPrefix() {
+        checkChunks(listOf("~~~\r", "a\rb\r", "\nc\r", "\n~~~"))
+        checkChunks(listOf("```\npartial", "\r", "\nline\rend", "\n```"))
+    }
+
+    @Test
     fun isolatedMarkersAndSplitClosingRunsStayInSync() {
         checkChunks(listOf("~~~~\n", "a ~ b\n~~", "~\n   ~~", "~", "~", "x\n", "~~~~", "\n\nnext"))
     }
