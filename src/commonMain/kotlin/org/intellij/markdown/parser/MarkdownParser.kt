@@ -8,7 +8,9 @@ import org.intellij.markdown.ast.ASTNodeBuilder
 import org.intellij.markdown.ast.CompositeASTNode
 import org.intellij.markdown.ast.LeafASTNode
 import org.intellij.markdown.flavours.MarkdownFlavourDescriptor
+import org.intellij.markdown.flavours.gfm.GFMFlavourDescriptor
 import org.intellij.markdown.flavours.gfm.GFMTokenTypes
+import org.intellij.markdown.flavours.space.SFMFlavourDescriptor
 import org.intellij.markdown.lexer.Compat.assert
 import org.intellij.markdown.lexer._MarkdownLexer
 import org.intellij.markdown.parser.markerblocks.MarkerBlock
@@ -273,6 +275,7 @@ class MarkdownParser(
         )
 
         val builder = InlineBuilder(ASTNodeBuilder(source, cancellationToken, baseOffset), tokensCache, cancellationToken)
+        builder.splitHtmlEntities = flavour is GFMFlavourDescriptor && flavour !is SFMFlavourDescriptor
         return builder.buildTree(nodes + listOf(SequentialParser.Node(wholeRange, root)))
     }
 

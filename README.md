@@ -167,6 +167,12 @@ the [AST].
 As a result, a root [ASTNode] corresponding to the parsed Markdown document is returned. 
 Each AST node has its own type which is called [`IElementType`][IElementType] as in the IntelliJ Platform.
 
+In GFM inline text, each known named reference (such as `&nbsp;`) or numeric reference
+(such as `&#160;` or `&#xA0;`) has its own `GFMTokenTypes.HTML_ENTITY` leaf.
+Use `node.getTextInNode(src)` to read the original spelling. HTML generation decodes the
+reference automatically. Escaped ampersands, unknown names and references without a
+closing semicolon remain text.
+
 ### Generating HTML
 
 For a given AST root, a special [visitor][visitor-pattern] to generate the resulting HTML is created. 
