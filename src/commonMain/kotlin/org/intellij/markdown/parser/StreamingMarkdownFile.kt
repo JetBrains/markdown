@@ -76,9 +76,7 @@ fun EmptyStreamingMarkdownFile(
     flavour: MarkdownFlavourDescriptor,
     cancellationToken: CancellationToken,
 ): StreamingMarkdownFile = StreamingMarkdownFileImpl(
-    MarkdownParser(flavour, cancellationToken = cancellationToken),
-    // A custom flavour can change its inline rules between calls.
-    if (flavour::class == GFMFlavourDescriptor::class) StreamingTableCells() else null
+    MarkdownParser(flavour, cancellationToken = cancellationToken)
 )
 
 // As long as the buffer only grows, a CELL at the same start and end has the same
@@ -98,8 +96,8 @@ internal class StreamingTableCells {
 
 private class StreamingMarkdownFileImpl(
     private val parser: MarkdownParser,
-    private val tableCells: StreamingTableCells?,
 ) : StreamingMarkdownFile {
+    private val tableCells = StreamingTableCells()
     // FIXME: use backing fields feature with Kotlin 2.3.0
     private val stableChildrenBacking = mutableListOf<ASTNode>()
     private var stableTextLength = 0
@@ -137,7 +135,7 @@ private class StreamingMarkdownFileImpl(
                 tableCells = tableCells
             )
         } catch (e: Throwable) {
-            tableCells?.reset()
+            tableCells.reset()
             unstableText.setLength(previousLength)
             throw e
         } finally {
@@ -146,7 +144,7 @@ private class StreamingMarkdownFileImpl(
 
         val stableBoundary = unstableStartOffset - stableTextLength
         if (stableBoundary > 0) {
-            tableCells?.reset()
+            tableCells.reset()
             val newStableChildren = unstableTree.children
                 .filter { it.endOffset <= stableTextLength + stableBoundary }
             stableChildrenBacking.addAll(newStableChildren)

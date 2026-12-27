@@ -8,6 +8,7 @@ import org.intellij.markdown.ast.ASTNodeBuilder
 import org.intellij.markdown.ast.CompositeASTNode
 import org.intellij.markdown.ast.LeafASTNode
 import org.intellij.markdown.flavours.MarkdownFlavourDescriptor
+import org.intellij.markdown.flavours.gfm.GFMFlavourDescriptor
 import org.intellij.markdown.flavours.gfm.GFMTokenTypes
 import org.intellij.markdown.lexer.Compat.assert
 import org.intellij.markdown.lexer._MarkdownLexer
@@ -147,7 +148,9 @@ class MarkdownParser(
     ): StreamingMarkdownParseResult {
         return try {
             val source = LfText.from(text)
-            val (tree, openMarkers) = doParse(root, source, parseInlines, baseOffset, tableCells = tableCells)
+            // Custom flavours can change their inline rules between appends.
+            val cache = tableCells?.takeIf { flavour::class == GFMFlavourDescriptor::class }
+            val (tree, openMarkers) = doParse(root, source, parseInlines, baseOffset, tableCells = cache)
             // The next chunk may start with the LF of a CRLF, so the line before a trailing CR has not ended yet
             val endsInsideLineEnding = text.lastOrNull() == '\r'
             val unstableStart = findUnstableStartOffset(openMarkers, source.text, endsInsideLineEnding)
