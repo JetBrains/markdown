@@ -8,7 +8,15 @@ import org.intellij.markdown.parser.constraints.getCharsEaten
 import org.intellij.markdown.parser.markerblocks.MarkerBlock
 import org.intellij.markdown.parser.markerblocks.MarkerBlockProvider
 
-class GitHubAlertMarkerProvider : MarkerBlockProvider<MarkerProcessor.StateInfo> {
+/**
+ * @param interruptsParagraph whether a line without the `>` marker right after the title ends the alert, because it
+ * can't continue a paragraph. By default, every such line does.
+ */
+class GitHubAlertMarkerProvider internal constructor(
+    private val interruptsParagraph: (LookaheadText.Position, MarkdownConstraints) -> Boolean
+) : MarkerBlockProvider<MarkerProcessor.StateInfo> {
+    constructor() : this({ _, _ -> true })
+
     override fun createMarkerBlocks(
         pos: LookaheadText.Position,
         productionHolder: ProductionHolder,
@@ -29,7 +37,7 @@ class GitHubAlertMarkerProvider : MarkerBlockProvider<MarkerProcessor.StateInfo>
             return emptyList()
         }
 
-        return listOf(GitHubAlertMarkerBlock(pos, nextConstraints, productionHolder))
+        return listOf(GitHubAlertMarkerBlock(pos, nextConstraints, productionHolder, interruptsParagraph))
     }
 
     override fun interruptsParagraph(pos: LookaheadText.Position, constraints: MarkdownConstraints): Boolean = false
