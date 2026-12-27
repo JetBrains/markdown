@@ -38,7 +38,8 @@ class HtmlBlockProvider : MarkerBlockProvider<MarkerProcessor.StateInfo> {
         assert(matchResult.groups.size == OPEN_CLOSE_REGEXES.size + 2) { "There are some excess capturing groups probably!" }
         for (i in 0..OPEN_CLOSE_REGEXES.size - 1) {
             if (matchResult.groups[i + 2] != null) {
-                return i
+                // FIND_START_REGEX ignores case for all of them, but e.g. CDATA is case-sensitive
+                return if (OPEN_CLOSE_REGEXES[i].first.matchesAt(text, offset)) i else -1
             }
         }
         assert(false) { "Match found but all groups are empty!" }
@@ -77,14 +78,15 @@ class HtmlBlockProvider : MarkerBlockProvider<MarkerProcessor.StateInfo> {
                         Regex("</(?:script|style|pre)>", RegexOption.IGNORE_CASE)),
                 Pair(Regex("<!--"), Regex("-->")),
                 Pair(Regex("<\\?"), Regex("\\?>")),
-                Pair(Regex("<![A-Z]"), Regex(">")),
+                Pair(Regex("<![A-Z]", RegexOption.IGNORE_CASE), Regex(">")),
                 Pair(Regex("<!\\[CDATA\\["), Regex("\\]\\]>")),
                 Pair(Regex("</?(?:${TAG_NAMES.replace(", ", "|")})(?: |/?>|$)", RegexOption.IGNORE_CASE), null),
                 Pair(Regex("(?:${OPEN_TAG}|${CLOSE_TAG})\\s*$"), null)
         )
 
         val FIND_START_REGEX = Regex(
-                "^(${OPEN_CLOSE_REGEXES.joinToString(separator = "|", transform = { "(${it.first.pattern})" })})"
+                "^(${OPEN_CLOSE_REGEXES.joinToString(separator = "|", transform = { "(${it.first.pattern})" })})",
+                RegexOption.IGNORE_CASE
         )
 
     }
