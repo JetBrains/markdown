@@ -6,12 +6,20 @@ import org.intellij.markdown.ast.ASTNode
 import org.intellij.markdown.ast.acceptChildren
 import org.intellij.markdown.ast.getTextInNode
 import org.intellij.markdown.ast.visitors.RecursiveVisitor
+import org.intellij.markdown.flavours.ContextAwareMarkdownFlavourDescriptor
 import org.intellij.markdown.flavours.MarkdownFlavourDescriptor
 import org.intellij.markdown.html.entities.EntityConverter
 import org.intellij.markdown.parser.LinkMap
 
 typealias AttributesCustomizer = (node: ASTNode, tagName: CharSequence, attributes: Iterable<CharSequence?>) -> Iterable<CharSequence?>
 val DUMMY_ATTRIBUTES_CUSTOMIZER: AttributesCustomizer = { _, _, attributes -> attributes }
+
+/** Subclass to supply additional per-document data to a flavour's HTML providers. */
+open class HtmlGeneratingContext(val linkMap: LinkMap, val baseURI: URI? = null)
+
+private fun MarkdownFlavourDescriptor.providersFor(context: HtmlGeneratingContext): Map<IElementType, GeneratingProvider> =
+    if (this is ContextAwareMarkdownFlavourDescriptor) createHtmlGeneratingProviders(context)
+    else createHtmlGeneratingProviders(context.linkMap, context.baseURI)
 
 class HtmlGenerator(private val markdownText: String,
                            private val root: ASTNode,
@@ -22,11 +30,15 @@ class HtmlGenerator(private val markdownText: String,
                 root: ASTNode,
                 flavour: MarkdownFlavourDescriptor,
                 includeSrcPositions: Boolean = false)
-    : this(markdownText,
-            root,
-            flavour.createHtmlGeneratingProviders(LinkMap.buildLinkMap(root, markdownText), null),
-            includeSrcPositions)  
-    
+    : this(markdownText, root, flavour, HtmlGeneratingContext(LinkMap.buildLinkMap(root, markdownText)), includeSrcPositions)
+
+    constructor(markdownText: String,
+                root: ASTNode,
+                flavour: MarkdownFlavourDescriptor,
+                context: HtmlGeneratingContext,
+                includeSrcPositions: Boolean = false)
+    : this(markdownText, root, flavour.providersFor(context), includeSrcPositions)
+
     private val htmlString: StringBuilder = StringBuilder()
 
     @Deprecated("To be removed, pass custom visitor instead",

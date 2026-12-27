@@ -222,6 +222,13 @@ It can be used as a [reference][GFMFlavourDescriptor] for implementing your own 
       is the place where generated HTML is customized. This method should return a map which defines how to handle
       the particular kinds of the nodes in the resulting tree.
 
+      To pass extra data for a single render, subclass `HtmlGeneratingContext` and pass the instance to
+      `HtmlGenerator(markdownText, root, flavour, context)`. Implement `ContextAwareMarkdownFlavourDescriptor`
+      in your flavour and override `createHtmlGeneratingProviders(context: HtmlGeneratingContext)`.
+      Call `createHtmlGeneratingProviders(context.linkMap, context.baseURI)` to reuse the standard providers.
+      Without an explicit context, the generator supplies a plain context with the document's link map
+      and a null base URI. Existing flavours continue to receive the two arguments directly.
+
       `linkMap` here is precalculated information about the links defined in the document with the means of
       link definition. `baseURI` is the URI to be considered the base path for the relative links resolving.
       For example, given `baseUri='/user/repo-name/blob/master'` the link `foo/bar.png` should be transformed to
