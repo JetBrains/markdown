@@ -147,7 +147,7 @@ class MarkdownParser(
 
         cancellationToken.checkCancelled()
         val from = previous.endOffset - baseOffset
-        if (mayCloseFence(text, from, marker)) return null
+        if (requiresFenceReparse(text, from, marker)) return null
 
         val children = extendFenceChildren(previous.children, text, from, baseOffset)
         val builder = ASTNodeBuilder(text, cancellationToken, baseOffset)
@@ -156,12 +156,15 @@ class MarkdownParser(
         return StreamingMarkdownParseResult(tree, baseOffset)
     }
 
-    private fun mayCloseFence(text: CharSequence, from: Int, marker: Char): Boolean {
+    private fun requiresFenceReparse(text: CharSequence, from: Int, marker: Char): Boolean {
         // A closing run needs at least three markers. It may straddle the chunk boundary.
         var run = 0
         for (i in maxOf(0, from - 2) until text.length) {
             checkCancellationPeriodically(i)
-            run = if (text[i] == marker) run + 1 else 0
+            // A trailing CR in the previous chunk can become part of a CRLF.
+            val ch = text[i]
+            if (ch == '\r') return true
+            run = if (ch == marker) run + 1 else 0
             if (run == 3) return true
         }
         return false
