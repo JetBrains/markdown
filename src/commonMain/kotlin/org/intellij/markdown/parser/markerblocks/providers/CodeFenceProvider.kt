@@ -8,7 +8,6 @@ import org.intellij.markdown.parser.constraints.MarkdownConstraints
 import org.intellij.markdown.parser.markerblocks.MarkerBlock
 import org.intellij.markdown.parser.markerblocks.MarkerBlockProvider
 import org.intellij.markdown.parser.markerblocks.impl.CodeFenceMarkerBlock
-import org.intellij.markdown.parser.sequentialparsers.SequentialParser
 import kotlin.text.Regex
 
 open class CodeFenceProvider: MarkerBlockProvider<MarkerProcessor.StateInfo> {
@@ -29,9 +28,9 @@ open class CodeFenceProvider: MarkerBlockProvider<MarkerProcessor.StateInfo> {
     private fun createNodesForFenceStart(pos: LookaheadText.Position, openingInfo: OpeningInfo, productionHolder: ProductionHolder) {
         val (_, info) = openingInfo
         val infoStartPosition = pos.nextLineOrEofOffset - info.length
-        productionHolder.addProduction(listOf(SequentialParser.Node(pos.offset..infoStartPosition, MarkdownTokenTypes.CODE_FENCE_START)))
+        productionHolder.addNode(pos.offset..infoStartPosition, MarkdownTokenTypes.CODE_FENCE_START)
         if (openingInfo.info.isNotEmpty()) {
-            productionHolder.addProduction(listOf(SequentialParser.Node(infoStartPosition..pos.nextLineOrEofOffset, MarkdownTokenTypes.FENCE_LANG)))
+            productionHolder.addNode(infoStartPosition..pos.nextLineOrEofOffset, MarkdownTokenTypes.FENCE_LANG)
         }
     }
 

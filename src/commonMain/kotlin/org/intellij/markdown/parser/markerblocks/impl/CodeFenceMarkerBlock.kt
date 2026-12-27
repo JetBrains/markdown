@@ -9,7 +9,6 @@ import org.intellij.markdown.parser.ProductionHolder
 import org.intellij.markdown.parser.constraints.*
 import org.intellij.markdown.parser.markerblocks.MarkerBlock
 import org.intellij.markdown.parser.markerblocks.MarkerBlockImpl
-import org.intellij.markdown.parser.sequentialparsers.SequentialParser
 import kotlin.math.min
 import kotlin.text.Regex
 
@@ -55,14 +54,12 @@ class CodeFenceMarkerBlock(myConstraints: MarkdownConstraints,
 
         val currentLine = nextLineConstraints.eatItselfFromString(pos.currentLine)
         if (endsThisFence(currentLine)) {
-            productionHolder.addProduction(listOf(SequentialParser.Node(pos.offset + 1..pos.nextLineOrEofOffset,
-                    MarkdownTokenTypes.CODE_FENCE_END)))
+            productionHolder.addNode(pos.offset + 1..pos.nextLineOrEofOffset, MarkdownTokenTypes.CODE_FENCE_END)
             scheduleProcessingResult(nextLineOffset, MarkerBlock.ProcessingResult.DEFAULT)
         } else {
             val contentRange = min(pos.offset + 1 + nextLineConstraints.getCharsEaten(pos.currentLine), nextLineOffset)..nextLineOffset
             if (contentRange.first < contentRange.last) {
-                productionHolder.addProduction(listOf(SequentialParser.Node(
-                        contentRange, MarkdownTokenTypes.CODE_FENCE_CONTENT)))
+                productionHolder.addNode(contentRange, MarkdownTokenTypes.CODE_FENCE_CONTENT)
             }
         }
 

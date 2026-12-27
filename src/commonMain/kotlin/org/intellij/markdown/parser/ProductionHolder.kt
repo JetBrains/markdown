@@ -17,6 +17,10 @@ class ProductionHolder {
         currentPosition = position
     }
 
+    internal fun addNode(range: IntRange, type: IElementType) {
+        _production.add(SequentialParser.Node(range, type))
+    }
+
     fun addProduction(nodes: Collection<SequentialParser.Node>) {
         _production.addAll(nodes)
     }
@@ -29,7 +33,7 @@ class ProductionHolder {
         internal val startPos: Int = currentPosition
 
         fun done(type: IElementType) {
-            _production.add(SequentialParser.Node(startPos..currentPosition, type))
+            addNode(startPos..currentPosition, type)
         }
     }
 }

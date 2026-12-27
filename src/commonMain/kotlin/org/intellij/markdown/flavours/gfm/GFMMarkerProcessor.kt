@@ -2,6 +2,7 @@ package org.intellij.markdown.flavours.gfm
 
 import org.intellij.markdown.MarkdownTokenTypes
 import org.intellij.markdown.flavours.commonmark.CommonMarkMarkerProcessor
+import org.intellij.markdown.flavours.gfm.alert.GitHubAlertMarkerBlock
 import org.intellij.markdown.flavours.gfm.alert.GitHubAlertMarkerProvider
 import org.intellij.markdown.flavours.gfm.table.GitHubTableMarkerProvider
 import org.intellij.markdown.parser.LookaheadText
@@ -10,10 +11,11 @@ import org.intellij.markdown.parser.MarkerProcessorFactory
 import org.intellij.markdown.parser.ProductionHolder
 import org.intellij.markdown.parser.constraints.CommonMarkdownConstraints
 import org.intellij.markdown.parser.constraints.MarkdownConstraints
+import org.intellij.markdown.parser.constraints.extendsPrev
 import org.intellij.markdown.parser.constraints.getCharsEaten
+import org.intellij.markdown.parser.markerblocks.MarkerBlock
 import org.intellij.markdown.parser.markerblocks.MarkerBlockProvider
 import org.intellij.markdown.parser.markerblocks.providers.BlockQuoteProvider
-import org.intellij.markdown.parser.sequentialparsers.SequentialParser
 import kotlin.math.min
 
 class GFMMarkerProcessor(
@@ -26,7 +28,7 @@ class GFMMarkerProcessor(
     constructor(productionHolder: ProductionHolder, constraintsBase: CommonMarkdownConstraints) :
             this(productionHolder, constraintsBase, lazyContinuation = true)
 
-    private val markerBlockProviders = listOf(GitHubAlertMarkerProvider())
+    private val markerBlockProviders = listOf(GitHubAlertMarkerProvider(interruptsParagraph))
             .plus(super.getMarkerBlockProviders().map {
                 if (it is BlockQuoteProvider) BlockQuoteProvider(lazyContinuation) else it
             })
@@ -34,6 +36,17 @@ class GFMMarkerProcessor(
 
     override fun getMarkerBlockProviders(): List<MarkerBlockProvider<StateInfo>> {
         return markerBlockProviders
+    }
+
+    override fun createNewMarkerBlocks(pos: LookaheadText.Position,
+                                       productionHolder: ProductionHolder): List<MarkerBlock> {
+        val alert = stateInfo.lastBlock as? GitHubAlertMarkerBlock
+        if (alert != null && !stateInfo.currentConstraints.extendsPrev(alert.getBlockConstraints())) {
+            // The alert is still open on a line without its marker, so the line lazily continues the title paragraph
+            return listOf(createParagraph(alert.getBlockConstraints()))
+        }
+
+        return super.createNewMarkerBlocks(pos, productionHolder)
     }
 
     override fun populateConstraintsTokens(pos: LookaheadText.Position,
@@ -66,10 +79,8 @@ class GFMMarkerProcessor(
         val endOffset = min(pos.offset - pos.offsetInCurrentLine + constraints.getCharsEaten(pos.currentLine),
                 pos.nextLineOrEofOffset)
 
-        productionHolder.addProduction(listOf(
-                SequentialParser.Node(pos.offset..middleOffset, type),
-                SequentialParser.Node(middleOffset..endOffset, GFMTokenTypes.CHECK_BOX)
-        ))
+        productionHolder.addNode(pos.offset..middleOffset, type)
+        productionHolder.addNode(middleOffset..endOffset, GFMTokenTypes.CHECK_BOX)
     }
 
     object Factory : MarkerProcessorFactory {

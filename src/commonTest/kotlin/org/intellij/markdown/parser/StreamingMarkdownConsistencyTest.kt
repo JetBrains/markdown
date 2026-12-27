@@ -2,12 +2,14 @@ package org.intellij.markdown.parser
 
 import org.intellij.markdown.ast.ASTNode
 import org.intellij.markdown.flavours.gfm.GFMFlavourDescriptor
+import org.intellij.markdown.html.HtmlGenerator
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class StreamingMarkdownConsistencyTest {
-    private val parser = MarkdownParser(GFMFlavourDescriptor())
+    private val flavour = GFMFlavourDescriptor()
+    private val parser = MarkdownParser(flavour)
 
     @Test
     fun fixedChunks() {
@@ -23,6 +25,16 @@ class StreamingMarkdownConsistencyTest {
             text = LARGE_MARKDOWN_TEXT,
             chunkSizes = pseudoRandomChunkSizes(LARGE_MARKDOWN_TEXT.length)
         )
+    }
+
+    @Test
+    fun otherLineEndings() {
+        for (lineEnding in listOf("\r\n", "\r")) {
+            assertStreamingMatchesFullParse(
+                text = LARGE_MARKDOWN_TEXT.replace("\n", lineEnding),
+                chunkSizes = listOf(1, 2, 3, 5, 8, 13, 21, 34)
+            )
+        }
     }
 
     @Test
@@ -51,6 +63,14 @@ class StreamingMarkdownConsistencyTest {
             text = text,
             chunkSizes = text.lineChunkSizes()
         )
+    }
+
+    @Test
+    fun alertWithLazyLineArrivesInChunks() {
+        val text = "> [!NOTE]\nlazy\n> more\n\n> [!TIP]\n\nA paragraph after the alert."
+        for (chunkSize in 1..text.length) {
+            assertStreamingMatchesFullParse(text = text, chunkSizes = listOf(chunkSize))
+        }
     }
 
     @Test
@@ -194,9 +214,13 @@ class StreamingMarkdownConsistencyTest {
 
             [jb]: https://www.jetbrains.com
         """.trimIndent()
-        assertStreamingMatchesFullParse(
+        val file = assertStreamingMatchesFullParse(
             text = text,
             chunkSizes = text.lineChunkSizes()
+        )
+        assertEquals(
+            HtmlGenerator(text, parser.buildMarkdownTreeFromString(text), flavour).generateHtml(),
+            HtmlGenerator(text, file, flavour).generateHtml()
         )
     }
 
@@ -224,7 +248,7 @@ class StreamingMarkdownConsistencyTest {
         )
     }
 
-    private fun assertStreamingMatchesFullParse(text: String, chunkSizes: List<Int>) {
+    private fun assertStreamingMatchesFullParse(text: String, chunkSizes: List<Int>): StreamingMarkdownFile {
         val file = EmptyStreamingMarkdownFile()
         val consumedText = StringBuilder()
         var offset = 0
@@ -245,6 +269,7 @@ class StreamingMarkdownConsistencyTest {
             offset += chunkSize
             chunkIndex++
         }
+        return file
     }
 
     private fun pseudoRandomChunkSizes(length: Int): List<Int> {

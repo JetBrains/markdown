@@ -8,7 +8,6 @@ import org.intellij.markdown.parser.ProductionHolder
 import org.intellij.markdown.parser.constraints.MarkdownConstraints
 import org.intellij.markdown.parser.markerblocks.MarkerBlock
 import org.intellij.markdown.parser.markerblocks.MarkerBlockImpl
-import org.intellij.markdown.parser.sequentialparsers.SequentialParser
 
 class AtxHeaderMarkerBlock(myConstraints: MarkdownConstraints,
                            productionHolder: ProductionHolder,
@@ -20,28 +19,14 @@ class AtxHeaderMarkerBlock(myConstraints: MarkdownConstraints,
 
     init {
         val curPos = productionHolder.currentPosition
-        val nodes = buildList {
-            add(
-                SequentialParser.Node(
-                    curPos + headerRange.first..curPos + headerRange.last + 1, MarkdownTokenTypes.ATX_HEADER
-                )
-            )
-            if (curPos + headerRange.last + 1 != tailStartPos) {
-                add(
-                    SequentialParser.Node(
-                        curPos + headerRange.last + 1..tailStartPos, MarkdownTokenTypes.ATX_CONTENT
-                    )
-                )
-            }
-            if (tailStartPos != endOfLinePos) {
-                add(
-                    SequentialParser.Node(
-                        tailStartPos..endOfLinePos, MarkdownTokenTypes.ATX_HEADER
-                    )
-                )
-            }
+        val contentStart = curPos + headerRange.last + 1
+        productionHolder.addNode(curPos + headerRange.first..contentStart, MarkdownTokenTypes.ATX_HEADER)
+        if (contentStart != tailStartPos) {
+            productionHolder.addNode(contentStart..tailStartPos, MarkdownTokenTypes.ATX_CONTENT)
         }
-        productionHolder.addProduction(nodes)
+        if (tailStartPos != endOfLinePos) {
+            productionHolder.addNode(tailStartPos..endOfLinePos, MarkdownTokenTypes.ATX_HEADER)
+        }
     }
 
     override fun isInterestingOffset(pos: LookaheadText.Position): Boolean = true

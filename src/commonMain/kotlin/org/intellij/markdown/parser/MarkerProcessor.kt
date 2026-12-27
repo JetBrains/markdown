@@ -7,6 +7,7 @@ import org.intellij.markdown.parser.markerblocks.MarkerBlock
 import org.intellij.markdown.parser.markerblocks.MarkerBlockProvider
 import org.intellij.markdown.parser.markerblocks.impl.ParagraphMarkerBlock
 import org.intellij.markdown.parser.markerblocks.providers.BlockQuoteProvider
+import org.intellij.markdown.parser.markerblocks.providers.SetextHeaderProvider
 
 abstract class MarkerProcessor<T : MarkerProcessor.StateInfo>(private val productionHolder: ProductionHolder,
                                                               protected val startConstraints: MarkdownConstraints) {
@@ -45,8 +46,8 @@ abstract class MarkerProcessor<T : MarkerProcessor.StateInfo>(private val produc
 
     private var nextInterestingPosForExistingMarkers: Int = -1
 
-    private val interruptsParagraph: (LookaheadText.Position, MarkdownConstraints) -> Boolean = { position, constraints ->
-        // The paragraph is the top block while it processes a token
+    internal val interruptsParagraph: (LookaheadText.Position, MarkdownConstraints) -> Boolean = { position, constraints ->
+        // The paragraph, or the alert whose title it continues, is the top block while it processes a token
         val paragraphConstraints = topBlockConstraints
         var result = false
         for (provider in getMarkerBlockProviders()) {
@@ -57,6 +58,10 @@ abstract class MarkerProcessor<T : MarkerProcessor.StateInfo>(private val produc
             }
         }
         result
+    }
+
+    private val isSetextUnderlineNext: (LookaheadText.Position, MarkdownConstraints) -> Boolean = { position, constraints ->
+        getMarkerBlockProviders().any { it is SetextHeaderProvider && it.isUnderlineNext(position, constraints) }
     }
 
     open fun createNewMarkerBlocks(pos: LookaheadText.Position,
@@ -74,11 +79,17 @@ abstract class MarkerProcessor<T : MarkerProcessor.StateInfo>(private val produc
         //stateInfo.paragraphBlock == null &&
                 pos.offsetInCurrentLine >= stateInfo.nextConstraints.getCharsEaten(pos.currentLine)
                 && pos.charsToNonWhitespace() != null) {
-            return listOf(ParagraphMarkerBlock(stateInfo.currentConstraints, productionHolder.mark(), interruptsParagraph))
+            return listOf(createParagraph(stateInfo.currentConstraints))
         }
 
         return emptyList()
     }
+
+    /**
+     * Opens a paragraph in the block with [constraints], even if the current line lacks some markers of that block.
+     */
+    internal fun createParagraph(constraints: MarkdownConstraints): MarkerBlock =
+        ParagraphMarkerBlock(constraints, productionHolder, interruptsParagraph, isSetextUnderlineNext)
 
     fun processPosition(pos: LookaheadText.Position): LookaheadText.Position? {
         updateStateInfo(pos)

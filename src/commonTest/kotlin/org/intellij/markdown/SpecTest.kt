@@ -8,12 +8,15 @@ import kotlin.test.assertEquals
 
 abstract class SpecTest(private val flavour: MarkdownFlavourDescriptor) {
     fun doTest(markdown: String, html: String) {
-        val tree = MarkdownParser(flavour).buildMarkdownTreeFromString(markdown)
-        val generated = HtmlGenerator(markdown, tree, flavour, false).generateHtml()
-        assertEquals(
-                normalizeHtml(html),
-                normalizeHtml(generated).removeSurrounding("<body>", "</body>")
-        )
+        for (lineEnding in listOf("\n", "\r\n", "\r")) {
+            val source = markdown.replace("\n", lineEnding)
+            val tree = MarkdownParser(flavour).buildMarkdownTreeFromString(source)
+            val generated = HtmlGenerator(source, tree, flavour, false).generateHtml().replace(lineEnding, "\n")
+            assertEquals(
+                    normalizeHtml(html),
+                    normalizeHtml(generated).removeSurrounding("<body>", "</body>")
+            )
+        }
     }
 }
 

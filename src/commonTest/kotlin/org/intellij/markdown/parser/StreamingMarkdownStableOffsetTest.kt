@@ -65,6 +65,7 @@ class StreamingMarkdownStableOffsetTest {
     @Test
     fun unclosedCodeFenceIsUnstableFromFenceStart() {
         assertUnstableStartOffset("```\ncode\n", 0)
+        assertUnstableStartOffset("```\ncode\n\nmore", 10, baseOffset = 10)
     }
 
     @Test

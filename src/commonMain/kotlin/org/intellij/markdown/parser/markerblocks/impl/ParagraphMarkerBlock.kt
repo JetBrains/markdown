@@ -13,10 +13,30 @@ import org.intellij.markdown.parser.markerblocks.MarkdownParserUtil
 import org.intellij.markdown.parser.markerblocks.MarkerBlock
 import org.intellij.markdown.parser.markerblocks.MarkerBlockImpl
 
-class ParagraphMarkerBlock(constraints: MarkdownConstraints,
-                           marker: ProductionHolder.Marker,
-                           val interruptsParagraph: (LookaheadText.Position, MarkdownConstraints) -> Boolean)
-        : MarkerBlockImpl(constraints, marker) {
+class ParagraphMarkerBlock private constructor(
+        constraints: MarkdownConstraints,
+        marker: ProductionHolder.Marker,
+        val interruptsParagraph: (LookaheadText.Position, MarkdownConstraints) -> Boolean,
+        private val productionHolder: ProductionHolder?,
+        private val isSetextUnderlineNext: (LookaheadText.Position, MarkdownConstraints) -> Boolean
+) : MarkerBlockImpl(constraints, marker) {
+    constructor(constraints: MarkdownConstraints,
+                marker: ProductionHolder.Marker,
+                interruptsParagraph: (LookaheadText.Position, MarkdownConstraints) -> Boolean)
+            : this(constraints, marker, interruptsParagraph, null, { _, _ -> false })
+
+    /** A paragraph that turns into a setext heading if one of its lines is followed by an underline. */
+    internal constructor(constraints: MarkdownConstraints,
+                         productionHolder: ProductionHolder,
+                         interruptsParagraph: (LookaheadText.Position, MarkdownConstraints) -> Boolean,
+                         isSetextUnderlineNext: (LookaheadText.Position, MarkdownConstraints) -> Boolean)
+            : this(constraints, productionHolder.mark(), interruptsParagraph, productionHolder, isSetextUnderlineNext)
+
+    private var nodeType: IElementType = MarkdownElementTypes.PARAGRAPH
+
+    internal val isSetextHeader: Boolean
+        get() = nodeType != MarkdownElementTypes.PARAGRAPH
+
     override fun allowsSubBlocks(): Boolean = false
 
     override fun isInterestingOffset(pos: LookaheadText.Position): Boolean = true
@@ -42,6 +62,15 @@ class ParagraphMarkerBlock(constraints: MarkdownConstraints,
             return MarkerBlock.ProcessingResult.DEFAULT
         }
 
+        if (productionHolder != null && isSetextUnderlineNext(pos, constraints)) {
+            val headerType = productionHolder.addSetextContentAndUnderline(marker, pos, constraints)
+            if (headerType != null) {
+                nodeType = headerType
+                scheduleProcessingResult(pos.nextLineOrEofOffset, MarkerBlock.ProcessingResult.DEFAULT)
+                return MarkerBlock.ProcessingResult.CANCEL
+            }
+        }
+
         val nextLineConstraints = constraints.applyToNextLineAndAddModifiers(pos, interruptsParagraph = true)
         if (!nextLineConstraints.upstreamWith(constraints)) {
             return MarkerBlock.ProcessingResult.DEFAULT
@@ -56,7 +85,7 @@ class ParagraphMarkerBlock(constraints: MarkdownConstraints,
     }
 
     override fun getDefaultNodeType(): IElementType {
-        return MarkdownElementTypes.PARAGRAPH
+        return nodeType
     }
 
 }

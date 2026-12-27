@@ -90,6 +90,21 @@ class StreamingMarkdownFileTest {
     }
 
     @Test
+    fun paragraphOfSeveralLinesBecomesSetextHeading() {
+        val file = EmptyStreamingMarkdownFile()
+
+        file.append("hello\nworld\n")
+
+        assertTopLevelTypes(file.stableChildren)
+
+        file.append("---")
+
+        assertTopLevelTypes(file.stableChildren)
+        assertTopLevelTypes(file.unstableTail, MarkdownElementTypes.SETEXT_2)
+        assertChildrenAreStablePrefixPlusUnstableTail(file)
+    }
+
+    @Test
     fun longFormattedParagraphStaysAsSingleUnstableParagraph() {
         val file = EmptyStreamingMarkdownFile()
 
@@ -160,6 +175,41 @@ class StreamingMarkdownFileTest {
         assertTrue(file.stableChildren.isEmpty())
         assertTrue(file.unstableTail.isNotEmpty())
         assertTrue(checkCount > checksAfterFirstAppend)
+    }
+
+    @Test
+    fun cancellationCheckSeesTheLastCompletedDocument() {
+        lateinit var file: StreamingMarkdownFile
+        var cancel = false
+        file = EmptyStreamingMarkdownFile(GFMFlavourDescriptor(), CancellationToken {
+            if (cancel) {
+                assertEquals(file.children.last().endOffset, file.endOffset)
+                throw TestCancellationException()
+            }
+        })
+        file.append("# heading\n\nhello")
+        cancel = true
+        assertFailsWith<TestCancellationException> { file.append(" world") }
+    }
+
+    @Test
+    fun nestedAppendCannotCommitACancelledChunk() {
+        lateinit var file: StreamingMarkdownFile
+        var cancel = false
+        file = EmptyStreamingMarkdownFile(GFMFlavourDescriptor(), CancellationToken {
+            if (cancel) {
+                cancel = false
+                assertFailsWith<IllegalStateException> { file.append(" nested") }
+                throw TestCancellationException()
+            }
+        })
+        file.append("hello")
+        val original = file.children.single()
+        cancel = true
+        assertFailsWith<TestCancellationException> { file.append(" world") }
+        assertSame(original, file.children.single())
+        file.append(" world")
+        assertEquals("hello world".length, file.children.single().endOffset)
     }
 
     @Test

@@ -8,7 +8,6 @@ import org.intellij.markdown.parser.constraints.MarkdownConstraints
 import org.intellij.markdown.parser.markerblocks.MarkerBlock
 import org.intellij.markdown.parser.markerblocks.MarkerBlockProvider
 import org.intellij.markdown.parser.markerblocks.impl.LinkReferenceDefinitionMarkerBlock
-import org.intellij.markdown.parser.sequentialparsers.SequentialParser
 
 class LinkReferenceDefinitionProvider : MarkerBlockProvider<MarkerProcessor.StateInfo> {
     override fun createMarkerBlocks(pos: LookaheadText.Position,
@@ -28,13 +27,13 @@ class LinkReferenceDefinitionProvider : MarkerBlockProvider<MarkerProcessor.Stat
         }
 
         for ((i, range) in matchResult.withIndex()) {
-            productionHolder.addProduction(listOf(SequentialParser.Node(
-                    addToRangeAndWiden(range, 0), when (i) {
+            val type = when (i) {
                 0 -> MarkdownElementTypes.LINK_LABEL
                 1 -> MarkdownElementTypes.LINK_DESTINATION
                 2 -> MarkdownElementTypes.LINK_TITLE
                 else -> throw AssertionError("There are no more than three groups in this regex")
-            })))
+            }
+            productionHolder.addNode(addToRangeAndWiden(range, 0), type)
         }
 
         return listOf(LinkReferenceDefinitionMarkerBlock(stateInfo.currentConstraints, productionHolder.mark(),

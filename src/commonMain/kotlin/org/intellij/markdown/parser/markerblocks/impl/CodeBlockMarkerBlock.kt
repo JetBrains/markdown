@@ -12,7 +12,6 @@ import org.intellij.markdown.parser.constraints.getCharsEaten
 import org.intellij.markdown.parser.markerblocks.MarkdownParserUtil
 import org.intellij.markdown.parser.markerblocks.MarkerBlock
 import org.intellij.markdown.parser.markerblocks.MarkerBlockImpl
-import org.intellij.markdown.parser.sequentialparsers.SequentialParser
 
 class CodeBlockMarkerBlock(myConstraints: MarkdownConstraints,
                            private val productionHolder: ProductionHolder,
@@ -20,8 +19,7 @@ class CodeBlockMarkerBlock(myConstraints: MarkdownConstraints,
 : MarkerBlockImpl(myConstraints, productionHolder.mark()) {
     
     init {
-        productionHolder.addProduction(listOf(SequentialParser.Node(
-                startPosition.offset..startPosition.nextLineOrEofOffset, MarkdownTokenTypes.CODE_LINE)))
+        productionHolder.addNode(startPosition.offset..startPosition.nextLineOrEofOffset, MarkdownTokenTypes.CODE_LINE)
     }
     
     override fun allowsSubBlocks(): Boolean = false
@@ -42,8 +40,7 @@ class CodeBlockMarkerBlock(myConstraints: MarkdownConstraints,
         val nextLineConstraints = constraints.applyToNextLineAndAddModifiers(pos)
         val nodeRange = pos.offset + 1 + nextLineConstraints.getCharsEaten(pos.currentLine)..pos.nextLineOrEofOffset
         if (nodeRange.last - nodeRange.first > 0) {
-            productionHolder.addProduction(listOf(SequentialParser.Node(
-                    nodeRange, MarkdownTokenTypes.CODE_LINE)))
+            productionHolder.addNode(nodeRange, MarkdownTokenTypes.CODE_LINE)
         }
     }
 

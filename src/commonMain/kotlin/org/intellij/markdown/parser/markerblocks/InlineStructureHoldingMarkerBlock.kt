@@ -3,7 +3,6 @@ package org.intellij.markdown.parser.markerblocks
 import org.intellij.markdown.MarkdownElementTypes
 import org.intellij.markdown.parser.ProductionHolder
 import org.intellij.markdown.parser.constraints.MarkdownConstraints
-import org.intellij.markdown.parser.sequentialparsers.SequentialParser
 
 
 abstract class InlineStructureHoldingMarkerBlock(
@@ -17,8 +16,7 @@ abstract class InlineStructureHoldingMarkerBlock(
                     || action == MarkerBlock.ClosingAction.DEFAULT
                     && getDefaultAction() == MarkerBlock.ClosingAction.DONE) {
                 for (range in getRangesContainingInlineStructure()) {
-                    productionHolder.addProduction(
-                            listOf(SequentialParser.Node(range, MarkdownElementTypes.ATX_1)))
+                    productionHolder.addNode(range, MarkdownElementTypes.ATX_1)
                 }
             }
         }

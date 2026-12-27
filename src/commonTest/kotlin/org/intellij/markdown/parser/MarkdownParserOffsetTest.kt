@@ -1,6 +1,8 @@
 package org.intellij.markdown.parser
 
 import org.intellij.markdown.MarkdownElementTypes
+import org.intellij.markdown.ast.ASTNode
+import org.intellij.markdown.ast.getTextInNode
 import org.intellij.markdown.flavours.gfm.GFMFlavourDescriptor
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -33,4 +35,18 @@ class MarkdownParserOffsetTest {
         assertEquals(7, paragraph.children.single().startOffset)
         assertEquals(12, paragraph.children.single().endOffset)
     }
+
+    @Test
+    fun offsetsReferToTextWithItsOwnLineEndings() {
+        val text = "- *a*\r\n  b\r\r\n```\nc\r\n```\r\n"
+        val tree = MarkdownParser(GFMFlavourDescriptor()).buildMarkdownTreeFromString(text)
+
+        assertEquals(
+            listOf("- ", "*", "a", "*", "\r\n", "  ", "b", "\r", "\r\n", "```", "\n", "c", "\r\n", "```", "\r\n"),
+            tree.leafTexts(text)
+        )
+    }
+
+    private fun ASTNode.leafTexts(text: String): List<String> =
+        if (children.isEmpty()) listOf(getTextInNode(text).toString()) else children.flatMap { it.leafTexts(text) }
 }

@@ -613,7 +613,7 @@
 <code md-src-pos="8354..8372">apache::balancer</code>
 </a>
 : This type will create an apache balancer cluster file inside the conf.d
-  directory.</li>
+directory.</li>
 <li md-src-pos="8477..8569">
 <a href="#apachebalancermember" md-src-pos="8479..8528">
 <code md-src-pos="8480..8504">apache::balancermember</code>
@@ -631,7 +631,7 @@
 <code md-src-pos="8700..8725">apache::fastcgi::server</code>
 </a>
 : Defines one or more external FastCGI servers to handle specific file types. Use this
-  defined type with <code md-src-pos="8855..8868">mod_fastcgi</code>
+defined type with <code md-src-pos="8855..8868">mod_fastcgi</code>
 .</li>
 <li md-src-pos="8870..9029">
 <a href="#apachelisten" md-src-pos="8872..8905">
@@ -640,13 +640,13 @@
 : Adds <code md-src-pos="8912..8920">Listen</code>
  directives to <code md-src-pos="8935..8947">ports.conf</code>
  that define the
-  Apache server's or a virtual host's listening address and port.</li>
+Apache server's or a virtual host's listening address and port.</li>
 <li md-src-pos="9030..9171">
 <a href="#apachemod" md-src-pos="9032..9059">
 <code md-src-pos="9033..9046">apache::mod</code>
 </a>
 : Installs packages for an Apache module that doesn't have a corresponding
-  <code md-src-pos="9136..9164">apache::mod::&lt;MODULE NAME&gt;</code>
+<code md-src-pos="9136..9164">apache::mod::&lt;MODULE NAME&gt;</code>
  class.</li>
 <li md-src-pos="9172..9259">
 <a href="#apachenamevirtualhost" md-src-pos="9174..9225">

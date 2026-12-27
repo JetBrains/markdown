@@ -164,6 +164,15 @@ internal class ListItemGeneratingProvider : SimpleTagProvider("li") {
     }
 
     object SilentParagraphGeneratingProvider : InlineHolderGeneratingProvider() {
+        override fun processNode(visitor: HtmlGenerator.HtmlGeneratingVisitor, text: String, node: ASTNode) {
+            visitor.enterParagraphContent()
+            try {
+                super.processNode(visitor, text, node)
+            } finally {
+                visitor.exitParagraphContent()
+            }
+        }
+
         override fun openTag(visitor: HtmlGenerator.HtmlGeneratingVisitor, text: String, node: ASTNode) {
         }
 

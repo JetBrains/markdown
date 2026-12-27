@@ -43,12 +43,56 @@ class HtmlGenerator(private val markdownText: String,
     }
 
     inner class HtmlGeneratingVisitor(private val tagRenderer: TagRenderer) : RecursiveVisitor() {
+        /** How many nodes that render a paragraph's inline content are being rendered right now. */
+        private var paragraphContentDepth = 0
+
+        /** Whether the last leaf rendered inside a paragraph was an end of line. */
+        private var afterParagraphEol = false
+
+        /**
+         * Marks the start of the inline content of a paragraph.
+         *
+         * A continuation line keeps the indentation it was written with in the tree, because the tree maps onto
+         * the source. That indentation is not part of the paragraph's text (CommonMark 5.3, examples 40, 192
+         * and 193), so the whitespace that follows an end of line is left out of the HTML. The paragraph of a
+         * tight list and the paragraph of a block quote render through their own providers, so they mark their
+         * content here as well, and inline elements are covered because their leaves are rendered by the same
+         * visitor.
+         */
+        fun enterParagraphContent() {
+            if (paragraphContentDepth++ == 0) {
+                afterParagraphEol = false
+            }
+        }
+
+        fun exitParagraphContent() {
+            if (--paragraphContentDepth == 0) {
+                afterParagraphEol = false
+            }
+        }
+
         override fun visitNode(node: ASTNode) {
             providers[node.type]?.processNode(this, markdownText, node)
                     ?: node.acceptChildren(this)
+
+            // A code span, an image, an autolink, inline math or an inline element writes its output through its
+            // own provider, so its leaves are not the last thing the visitor saw. Whatever it ends with, the
+            // space that follows it is part of the text and not the indentation of a continuation line.
+            if (paragraphContentDepth > 0) {
+                afterParagraphEol = false
+            }
         }
 
         fun visitLeaf(node: ASTNode) {
+            // A block quote's marker comes between the end of line and the indentation of a quoted continuation
+            // line. It is not part of the text, and it does not end the continuation, so it leaves the state be.
+            if (paragraphContentDepth > 0 && node.type != MarkdownTokenTypes.BLOCK_QUOTE) {
+                if (node.type == MarkdownTokenTypes.WHITE_SPACE && afterParagraphEol) {
+                    return
+                }
+                afterParagraphEol = node.type == MarkdownTokenTypes.EOL
+            }
+
             providers[node.type]?.processNode(this, markdownText, node)
                     ?: consumeHtml(leafText(markdownText, node))
         }

@@ -163,6 +163,15 @@ open class CommonMarkFlavourDescriptor(protected val useSafeLinks: Boolean = tru
             },
 
             MarkdownElementTypes.PARAGRAPH to object : TrimmingInlineHolderProvider() {
+                override fun processNode(visitor: HtmlGenerator.HtmlGeneratingVisitor, text: String, node: ASTNode) {
+                    visitor.enterParagraphContent()
+                    try {
+                        super.processNode(visitor, text, node)
+                    } finally {
+                        visitor.exitParagraphContent()
+                    }
+                }
+
                 override fun openTag(visitor: HtmlGenerator.HtmlGeneratingVisitor, text: String, node: ASTNode) {
                     visitor.consumeTagOpen(node, "p")
                 }

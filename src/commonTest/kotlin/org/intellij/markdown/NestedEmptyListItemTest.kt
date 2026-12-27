@@ -21,8 +21,8 @@ class NestedEmptyListItemTest {
 
     @Test
     fun testOtherEmptyMarkersDoNotInterruptParagraph() {
-        doTest("- hallo\n    +", "<ul><li>hallo\n    +</li></ul>")
-        doTest("- hallo\n    1.", "<ul><li>hallo\n    1.</li></ul>")
+        doTest("- hallo\n    +", "<ul><li>hallo\n+</li></ul>")
+        doTest("- hallo\n    1.", "<ul><li>hallo\n1.</li></ul>")
     }
 
     private fun doTest(markdown: String, html: String) {

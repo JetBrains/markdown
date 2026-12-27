@@ -613,7 +613,7 @@
 <code>apache::balancer</code>
 </a>
 : This type will create an apache balancer cluster file inside the conf.d
-  directory.</li>
+directory.</li>
 <li>
 <a href="#apachebalancermember">
 <code>apache::balancermember</code>
@@ -631,7 +631,7 @@
 <code>apache::fastcgi::server</code>
 </a>
 : Defines one or more external FastCGI servers to handle specific file types. Use this
-  defined type with <code>mod_fastcgi</code>
+defined type with <code>mod_fastcgi</code>
 .</li>
 <li>
 <a href="#apachelisten">
@@ -640,13 +640,13 @@
 : Adds <code>Listen</code>
  directives to <code>ports.conf</code>
  that define the
-  Apache server's or a virtual host's listening address and port.</li>
+Apache server's or a virtual host's listening address and port.</li>
 <li>
 <a href="#apachemod">
 <code>apache::mod</code>
 </a>
 : Installs packages for an Apache module that doesn't have a corresponding
-  <code>apache::mod::&lt;MODULE NAME&gt;</code>
+<code>apache::mod::&lt;MODULE NAME&gt;</code>
  class.</li>
 <li>
 <a href="#apachenamevirtualhost">
