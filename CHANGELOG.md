@@ -1,6 +1,7 @@
 # IntelliJ Markdown Changelog
 
 ## [Unreleased]
+- Avoid reparsing earlier lines when streaming an open top-level code fence in CommonMark or GFM
 - Render reference links correctly when generating HTML from a `StreamingMarkdownFile` root
 - Keep the document length in sync with the tree during cancellation checks and reject recursive appends to the same streaming file
 - Drop the indentation of paragraph continuation lines from the rendered HTML (CommonMark examples 40, 192 and 193)
