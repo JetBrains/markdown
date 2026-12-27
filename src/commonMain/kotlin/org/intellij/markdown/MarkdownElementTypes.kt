@@ -31,7 +31,7 @@ object MarkdownElementTypes {
     @JvmField
     val LINK_DEFINITION: IElementType = MarkdownElementType("LINK_DEFINITION")
     @JvmField
-    val LINK_LABEL: IElementType = MarkdownElementType("LINK_LABEL", true)
+    val LINK_LABEL: IElementType = MarkdownElementType("LINK_LABEL")
     @JvmField
     val LINK_DESTINATION: IElementType = MarkdownElementType("LINK_DESTINATION", true)
     @JvmField
