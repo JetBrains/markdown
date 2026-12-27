@@ -6,6 +6,9 @@ import kotlin.jvm.JvmField
 
 object GFMTokenTypes {
     @JvmField
+    val HTML_ENTITY: IElementType = MarkdownElementType("HTML_ENTITY", true)
+
+    @JvmField
     val TILDE: IElementType = MarkdownElementType("~", true)
 
     @JvmField

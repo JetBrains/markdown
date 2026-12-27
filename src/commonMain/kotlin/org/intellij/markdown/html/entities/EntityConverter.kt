@@ -15,6 +15,13 @@ object EntityConverter {
     private val REGEX = Regex("""&(?:([a-zA-Z0-9]+)|#([0-9]{1,7})|#[xX]([a-fA-F0-9]{1,6}));|(["&<>])""")
     private val REGEX_ESCAPES = Regex("${REGEX.pattern}|\\\\([${escapeAllowedString}])")
 
+    internal fun isEntityReference(text: CharSequence, start: Int, end: Int): Boolean {
+        // The longest HTML name has 31 characters, plus '&' and ';'.
+        if (end - start !in 3..33 || text[start] != '&' || text[end - 1] != ';') return false
+        val candidate = text.subSequence(start, end).toString()
+        return if (candidate[1] == '#') REGEX.matches(candidate) else candidate in Entities.map
+    }
+
     fun replaceEntities(text: CharSequence, processEntities: Boolean, processEscapes: Boolean): String {
         return (if (processEscapes)
             REGEX_ESCAPES

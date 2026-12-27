@@ -1196,7 +1196,9 @@ Markdown:MARKDOWN_FILE
     WHITE_SPACE(' ')
     Markdown:TEXT('2012 Nathan Rajlich')
     WHITE_SPACE(' ')
-    Markdown:TEXT('&lt;nathan@tootallnate.net&gt;')
+    Markdown:HTML_ENTITY('&lt;')
+    Markdown:TEXT('nathan@tootallnate.net')
+    Markdown:HTML_ENTITY('&gt;')
   Markdown:EOL('\n')
   Markdown:EOL('\n')
   Markdown:PARAGRAPH
