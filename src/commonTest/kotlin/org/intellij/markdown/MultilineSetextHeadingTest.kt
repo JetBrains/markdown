@@ -26,6 +26,12 @@ class MultilineSetextHeadingTest {
     )
 
     @Test
+    fun testTrailingTabsOnUnderlines() = doTest(
+        markdown = "a\nb\n---\t\nc\nd\n=== \t \n",
+        html = "<h2>a\nb</h2>\n<h1>c\nd</h1>\n"
+    )
+
+    @Test
     fun testInlineContentAcrossLines() = doTest(
         markdown = "a *b\nc* [d\ne](/uri)\n---\n",
         html = "<h2>a <em>b\nc</em> <a href=\"/uri\">d\ne</a></h2>\n"
