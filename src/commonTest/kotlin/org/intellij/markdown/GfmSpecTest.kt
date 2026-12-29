@@ -189,7 +189,6 @@ class GfmSpecTest : SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescri
     )
 
     @Test
-    @Ignore
     fun testThematicBreaksExample31() = doTest(
             markdown = "- Foo\n- * * *\n",
             html = "<ul>\n<li>Foo</li>\n<li>\n<hr />\n</li>\n</ul>\n"
