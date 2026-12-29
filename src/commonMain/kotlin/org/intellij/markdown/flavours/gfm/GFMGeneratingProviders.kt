@@ -8,6 +8,7 @@ import org.intellij.markdown.ast.impl.ListItemCompositeNode
 import org.intellij.markdown.html.GeneratingProvider
 import org.intellij.markdown.html.HtmlGenerator
 import org.intellij.markdown.html.InlineHolderGeneratingProvider
+import org.intellij.markdown.html.ListItemGeneratingProvider
 import org.intellij.markdown.html.SimpleTagProvider
 import org.intellij.markdown.html.entities.EntityConverter
 import org.intellij.markdown.lexer.Compat.assert
@@ -65,7 +66,8 @@ internal class CheckedListItemGeneratingProvider : SimpleTagProvider("li") {
 
         var flushedInput = false
         for (child in node.children) {
-            if (child is LeafASTNode) {
+            // A thematic break is the only block that is a leaf.
+            if (child is LeafASTNode && child.type != MarkdownTokenTypes.HORIZONTAL_RULE) {
                 continue
             }
             if (!flushedInput) {
@@ -76,6 +78,8 @@ internal class CheckedListItemGeneratingProvider : SimpleTagProvider("li") {
                     child.accept(visitor)
                 }
                 flushedInput = true
+            } else if (child.type == MarkdownElementTypes.PARAGRAPH && !isLoose) {
+                ListItemGeneratingProvider.SilentParagraphGeneratingProvider.processNode(visitor, text, child)
             } else {
                 child.accept(visitor)
             }
