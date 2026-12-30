@@ -23,6 +23,18 @@ class EntityConverterTest {
     }
 
     @Test
+    fun multiCodePointReferenceIsEscaped() {
+        // `&nvlt;` and `&nvgt;` start with `<` and `>`, which must not reach the HTML raw.
+        assertEquals("&lt;\u20D2", convert("&nvlt;"))
+        assertEquals("&gt;\u20D2", convert("&nvgt;"))
+    }
+
+    @Test
+    fun multiCodePointReferenceWithoutEscapes() {
+        assertEquals("\u2267\u0338", convert("&ngE;"))
+    }
+
+    @Test
     fun invalidCodePointsAreReplaced() {
         assertEquals("�", convert("&#0;"))
         assertEquals("�", convert("&#xD800;"))

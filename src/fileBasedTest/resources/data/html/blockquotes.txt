@@ -1,10 +1,10 @@
 <body>
 <blockquote>
 <p>This is a blockquote with two paragraphs. Lorem ipsum dolor sit amet,
- consectetuer adipiscing elit. Aliquam hendrerit mi posuere lectus.
- Vestibulum enim wisi, viverra nec, fringilla in, laoreet vitae, risus.</p>
+consectetuer adipiscing elit. Aliquam hendrerit mi posuere lectus.
+Vestibulum enim wisi, viverra nec, fringilla in, laoreet vitae, risus.</p>
 <p>Donec sit amet nisl. Aliquam semper ipsum sit amet velit. Suspendisse
- id sem consectetuer libero luctus adipiscing.</p>
+id sem consectetuer libero luctus adipiscing.</p>
 </blockquote>
 <blockquote>
 <p>This is a blockquote with two paragraphs. Lorem ipsum dolor sit amet,
@@ -35,12 +35,12 @@ id sem consectetuer libero luctus adipiscing.</p>
 <blockquote>
 <h1>Foo</h1>
 <p>bar
- baz</p>
+baz</p>
 </blockquote>
 <blockquote>
 <h1>Foo</h1>
 <p>bar
- baz</p>
+baz</p>
 </blockquote>
 <pre><code>&gt; # Foo
 &gt; bar

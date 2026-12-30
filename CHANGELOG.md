@@ -3,6 +3,8 @@
 ## [Unreleased]
 - Render reference links correctly when generating HTML from a `StreamingMarkdownFile` root
 - Keep the document length in sync with the tree during cancellation checks and reject recursive appends to the same streaming file
+- Drop the indentation of paragraph continuation lines from the rendered HTML (CommonMark examples 40, 192 and 193)
+- Decode a named character reference that expands to more than one code point, such as `&ngE;`, as the whole expansion instead of its first code point
 - Decode character references above U+FFFF, such as `&#x1F600;` or `&Afr;`, to the right character instead of a truncated one, and replace `&#0;`, surrogates and out of range numeric references with U+FFFD as required by CommonMark
 - Parse an ATX heading followed by `---` or `===` as a heading, not as setext content (IJPL-94630)
 - Close emphasis, strikethrough and highlight right after an escaped delimiter character, as in `**Name\***`
@@ -27,6 +29,8 @@
 - Leave `StreamingMarkdownFile` unchanged when `append` is cancelled so the chunk can be retried (#274)
 - Accept CRLF and bare CR line endings in `MarkdownParser#parse` and `StreamingMarkdownFile`; AST offsets still refer to the text that was passed in (#49)
 - Parse a paragraph of several lines followed by `---` or `===` as one setext heading, as required by CommonMark, instead of a paragraph and a thematic break or literal `===`
+- Keep a line without `>` right after the title of a GitHub alert in the alert, as GitHub does, if it can continue a paragraph (#270)
+- Don't parse a line with only spaces or tabs followed by `---`, `-` or `===` as an empty setext heading (#297)
 - Render CommonMark code spans as the spec requires: keep a trailing backslash, as in `` `C:\` ``, keep the literal backtick of ``` \``foo` ```, turn each line ending and the indentation after it into one space, and strip only one space from each side when the content both begins and ends with a space; the Space flavour (`SFMFlavourDescriptor`) now also keeps that backslash and backtick, and the GFM and Space flavours now also drop that indentation, and strip these spaces around whitespace such as a tab or a no-break space
 - Deprecate `replaceNewLines` and `trimForCodeSpan` in `TableAwareCodeSpanGeneratingProvider`, which no longer calls them
 

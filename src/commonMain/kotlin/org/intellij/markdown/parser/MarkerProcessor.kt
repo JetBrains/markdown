@@ -46,8 +46,8 @@ abstract class MarkerProcessor<T : MarkerProcessor.StateInfo>(private val produc
 
     private var nextInterestingPosForExistingMarkers: Int = -1
 
-    private val interruptsParagraph: (LookaheadText.Position, MarkdownConstraints) -> Boolean = { position, constraints ->
-        // The paragraph is the top block while it processes a token
+    internal val interruptsParagraph: (LookaheadText.Position, MarkdownConstraints) -> Boolean = { position, constraints ->
+        // The paragraph, or the alert whose title it continues, is the top block while it processes a token
         val paragraphConstraints = topBlockConstraints
         var result = false
         for (provider in getMarkerBlockProviders()) {
@@ -79,12 +79,17 @@ abstract class MarkerProcessor<T : MarkerProcessor.StateInfo>(private val produc
         //stateInfo.paragraphBlock == null &&
                 pos.offsetInCurrentLine >= stateInfo.nextConstraints.getCharsEaten(pos.currentLine)
                 && pos.charsToNonWhitespace() != null) {
-            return listOf(ParagraphMarkerBlock(stateInfo.currentConstraints, productionHolder, interruptsParagraph,
-                    isSetextUnderlineNext))
+            return listOf(createParagraph(stateInfo.currentConstraints))
         }
 
         return emptyList()
     }
+
+    /**
+     * Opens a paragraph in the block with [constraints], even if the current line lacks some markers of that block.
+     */
+    internal fun createParagraph(constraints: MarkdownConstraints): MarkerBlock =
+        ParagraphMarkerBlock(constraints, productionHolder, interruptsParagraph, isSetextUnderlineNext)
 
     fun processPosition(pos: LookaheadText.Position): LookaheadText.Position? {
         updateStateInfo(pos)
