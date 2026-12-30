@@ -31,6 +31,8 @@
 - Parse a paragraph of several lines followed by `---` or `===` as one setext heading, as required by CommonMark, instead of a paragraph and a thematic break or literal `===`
 - Keep a line without `>` right after the title of a GitHub alert in the alert, as GitHub does, if it can continue a paragraph (#270)
 - Don't parse a line with only spaces or tabs followed by `---`, `-` or `===` as an empty setext heading (#297)
+- Render CommonMark code spans as the spec requires: keep a trailing backslash, as in `` `C:\` ``, keep the literal backtick of ``` \``foo` ```, turn each line ending and the indentation after it into one space, and strip only one space from each side when the content both begins and ends with a space; the Space flavour (`SFMFlavourDescriptor`) now also keeps that backslash and backtick, and the GFM and Space flavours now also drop that indentation, and strip these spaces around whitespace such as a tab or a no-break space
+- Deprecate `replaceNewLines` and `trimForCodeSpan` in `TableAwareCodeSpanGeneratingProvider`, which no longer calls them
 
 ## [0.7.18]
 
