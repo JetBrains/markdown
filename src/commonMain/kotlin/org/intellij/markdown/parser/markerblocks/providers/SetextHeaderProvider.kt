@@ -22,10 +22,11 @@ class SetextHeaderProvider : MarkerBlockProvider<MarkerProcessor.StateInfo> {
         if (stateInfo.nextConstraints != currentConstaints) {
             return emptyList()
         }
-        // A blank line, an ATX heading or a thematic break can't be the content of a setext heading
+        // A blank line, an ATX heading, a thematic break or the start of an HTML block can't be the content of a setext heading
         if (pos.charsToNonWhitespace() == null
                 || ATX_HEADER_PROVIDER.interruptsParagraph(pos, currentConstaints)
-                || HorizontalRuleProvider.isHorizontalRule(pos.currentLine, pos.offsetInCurrentLine)) {
+                || HorizontalRuleProvider.isHorizontalRule(pos.currentLine, pos.offsetInCurrentLine)
+                || HTML_BLOCK_PROVIDER.startsHtmlBlock(pos, currentConstaints)) {
             return emptyList()
         }
         if (MarkerBlockProvider.isStartOfLineWithConstraints(pos, currentConstaints)
@@ -59,5 +60,6 @@ class SetextHeaderProvider : MarkerBlockProvider<MarkerProcessor.StateInfo> {
         val REGEX: Regex = Regex("^ {0,3}(-+|=+) *$")
 
         private val ATX_HEADER_PROVIDER = AtxHeaderProvider()
+        private val HTML_BLOCK_PROVIDER = HtmlBlockProvider()
     }
 }
