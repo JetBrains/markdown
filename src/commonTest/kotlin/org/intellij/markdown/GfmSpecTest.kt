@@ -1233,10 +1233,10 @@ class GfmSpecTest : SpecTest(org.intellij.markdown.flavours.gfm.GFMFlavourDescri
     )
 
     @Test
-    @Ignore
     fun testTablesExample202() = doTest(
             markdown = "| abc | def |\n| --- | --- |\n| bar | baz |\nbar\n\nbar\n",
-            html = "<table>\n<thead>\n<tr>\n<th>abc</th>\n<th>def</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>bar</td>\n<td>baz</td>\n</tr>\n<tr>\n<td>bar</td>\n<td></td>\n</tr>\n</tbody>\n</table>\n<p>bar</p>\n"
+            // Adjusted to include class="intellij-row-even"
+            html = "<table><thead><tr><th>abc</th><th>def</th></tr></thead><tbody><tr><td>bar</td><td>baz</td></tr><tr class=\"intellij-row-even\"><td>bar</td><td></td></tr></tbody></table><p>bar</p>"
     )
 
     @Test

@@ -31,6 +31,7 @@
 - Parse a paragraph of several lines followed by `---` or `===` as one setext heading, as required by CommonMark, instead of a paragraph and a thematic break or literal `===`
 - Keep a line without `>` right after the title of a GitHub alert in the alert, as GitHub does, if it can continue a paragraph (#270)
 - Don't parse a line with only spaces or tabs followed by `---`, `-` or `===` as an empty setext heading (#297)
+- Keep a line without a pipe in a GFM table as a row, as in GFM example 202, instead of ending the table
 
 ## [0.7.18]
 

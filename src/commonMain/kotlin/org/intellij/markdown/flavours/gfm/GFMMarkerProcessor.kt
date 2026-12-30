@@ -32,7 +32,7 @@ class GFMMarkerProcessor(
             .plus(super.getMarkerBlockProviders().map {
                 if (it is BlockQuoteProvider) BlockQuoteProvider(lazyContinuation) else it
             })
-            .plus(listOf(GitHubTableMarkerProvider()))
+            .plus(listOf(GitHubTableMarkerProvider(interruptsParagraph)))
 
     override fun getMarkerBlockProviders(): List<MarkerBlockProvider<StateInfo>> {
         return markerBlockProviders
