@@ -5,18 +5,25 @@ import org.intellij.markdown.flavours.gfm.GFMTokenTypes
 import org.intellij.markdown.parser.LookaheadText
 import org.intellij.markdown.parser.ProductionHolder
 import org.intellij.markdown.parser.constraints.MarkdownConstraints
+import org.intellij.markdown.parser.constraints.applyToNextLineAndAddModifiers
 import org.intellij.markdown.parser.constraints.eatItselfFromString
 import org.intellij.markdown.parser.constraints.extendsPrev
 import org.intellij.markdown.parser.constraints.getCharsEaten
+import org.intellij.markdown.parser.markerblocks.MarkdownParserUtil
 import org.intellij.markdown.parser.markerblocks.MarkerBlock
 import org.intellij.markdown.parser.markerblocks.MarkerBlockImpl
 import org.intellij.markdown.parser.sequentialparsers.SequentialParser
 
-class GitHubTableMarkerBlock(pos: LookaheadText.Position,
-                             constraints: MarkdownConstraints,
-                             private val productionHolder: ProductionHolder,
-                             private val tableColumnsNumber: Int)
-: MarkerBlockImpl(constraints, productionHolder.mark()) {
+class GitHubTableMarkerBlock internal constructor(
+    pos: LookaheadText.Position,
+    constraints: MarkdownConstraints,
+    private val productionHolder: ProductionHolder,
+    private val tableColumnsNumber: Int,
+    private val startsNewBlock: (LookaheadText.Position, MarkdownConstraints) -> Boolean
+) : MarkerBlockImpl(constraints, productionHolder.mark()) {
+    constructor(pos: LookaheadText.Position, constraints: MarkdownConstraints,
+                productionHolder: ProductionHolder, tableColumnsNumber: Int)
+            : this(pos, constraints, productionHolder, tableColumnsNumber, { _, _ -> true })
 
     var currentLine = 0
 
@@ -40,9 +47,15 @@ class GitHubTableMarkerBlock(pos: LookaheadText.Position,
             return MarkerBlock.ProcessingResult.CANCEL
         }
 
-        val line = pos.currentLine
-        if (!isProbablyTableLine(line)) {
-            return MarkerBlock.ProcessingResult.DEFAULT
+        if (!pos.currentLine.contains('|')) {
+            if (!isSingleCellRow(pos, lineConstraints)) return MarkerBlock.ProcessingResult.DEFAULT
+
+            // TreeBuilder nests the first node inside the second when their ranges coincide.
+            val start = pos.offset + 1 + lineConstraints.getCharsEaten(pos.currentLine)
+            val range = start..pos.nextLineOrEofOffset
+            productionHolder.addNode(range, GFMTokenTypes.CELL)
+            productionHolder.addNode(range, GFMElementTypes.ROW)
+            return MarkerBlock.ProcessingResult.CANCEL
         }
         val cellsAndSeps = fillCells(pos, lineConstraints)
         if (cellsAndSeps.isEmpty()) {
@@ -96,8 +109,17 @@ class GitHubTableMarkerBlock(pos: LookaheadText.Position,
         return result
     }
 
-    private fun isProbablyTableLine(line: CharSequence): Boolean {
-        return line.contains('|')
+    private fun isSingleCellRow(pos: LookaheadText.Position, lineConstraints: MarkdownConstraints): Boolean {
+        val line = pos.currentLine
+        val prefixLength = lineConstraints.getCharsEaten(line)
+        val offset = GitHubTableMarkerProvider.passWhiteSpaces(line, prefixLength)
+        if (offset == line.length) return false
+        if (constraints.applyToNextLineAndAddModifiers(pos).types.size > lineConstraints.types.size) return false
+
+        val content = pos.nextPosition(1 + offset) ?: return false
+        val lineStart = pos.nextPosition(1 + prefixLength) ?: return false
+        return !MarkdownParserUtil.hasCodeBlockIndent(content, lineConstraints)
+                && !startsNewBlock(lineStart, lineConstraints)
     }
 
     companion object {

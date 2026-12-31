@@ -42,9 +42,10 @@ Markdown:MARKDOWN_FILE
       Markdown:TABLE_SEPARATOR('|')
       Markdown:CELL
         Markdown:TEXT('bbb')
-  Markdown:EOL('\n')
-  Markdown:PARAGRAPH
-    Markdown:TEXT('ccc')
+    Markdown:EOL('\n')
+    Markdown:ROW
+      Markdown:CELL
+        Markdown:TEXT('ccc')
   Markdown:EOL('\n')
   Markdown:EOL('\n')
   Markdown:TABLE

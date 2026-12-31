@@ -23,6 +23,10 @@ class HtmlBlockProvider : MarkerBlockProvider<MarkerProcessor.StateInfo> {
         return matches(pos, constraints) in 0..5
     }
 
+    /** Includes HTML blocks that cannot interrupt a paragraph. */
+    internal fun startsHtmlBlock(pos: LookaheadText.Position, constraints: MarkdownConstraints): Boolean =
+            matches(pos, constraints) != -1
+
     private fun matches(pos: LookaheadText.Position, constraints: MarkdownConstraints): Int {
         if (!MarkerBlockProvider.isStartOfLineWithConstraints(pos, constraints)) {
             return -1
