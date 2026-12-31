@@ -93,6 +93,10 @@ class InlineLinkParser : SequentialParser {
             }
             val linkTitle = LinkParserUtil.parseLinkTitle(it, scanIndex)
             if (linkTitle != null) {
+                // A title must be separated from the destination by whitespace.
+                if (linkDestination != null && it.start == linkDestination.iteratorPosition.end) {
+                    return null
+                }
                 it = linkTitle.iteratorPosition.advance()
                 if (it.type == MarkdownTokenTypes.EOL) {
                     it = it.advance()
