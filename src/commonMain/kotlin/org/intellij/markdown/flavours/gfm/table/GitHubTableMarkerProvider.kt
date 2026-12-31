@@ -10,7 +10,7 @@ import org.intellij.markdown.parser.markerblocks.MarkerBlock
 import org.intellij.markdown.parser.markerblocks.MarkerBlockProvider
 
 class GitHubTableMarkerProvider internal constructor(
-    private val interruptsParagraph: (LookaheadText.Position, MarkdownConstraints) -> Boolean
+    private val startsNewBlock: (LookaheadText.Position, MarkdownConstraints) -> Boolean
 ) : MarkerBlockProvider<MarkerProcessor.StateInfo> {
     constructor() : this({ _, _ -> true })
 
@@ -20,7 +20,7 @@ class GitHubTableMarkerProvider internal constructor(
             return emptyList()
         }
         val numberOfHeaderCells = getTableColumns(pos, currentConstraints) ?: return emptyList()
-        return listOf(GitHubTableMarkerBlock(pos, currentConstraints, productionHolder, numberOfHeaderCells, interruptsParagraph))
+        return listOf(GitHubTableMarkerBlock(pos, currentConstraints, productionHolder, numberOfHeaderCells, startsNewBlock))
     }
 
     override fun interruptsParagraph(pos: LookaheadText.Position, constraints: MarkdownConstraints): Boolean {

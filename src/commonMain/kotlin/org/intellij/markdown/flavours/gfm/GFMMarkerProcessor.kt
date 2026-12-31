@@ -16,6 +16,7 @@ import org.intellij.markdown.parser.constraints.getCharsEaten
 import org.intellij.markdown.parser.markerblocks.MarkerBlock
 import org.intellij.markdown.parser.markerblocks.MarkerBlockProvider
 import org.intellij.markdown.parser.markerblocks.providers.BlockQuoteProvider
+import org.intellij.markdown.parser.markerblocks.providers.HtmlBlockProvider
 import kotlin.math.min
 
 class GFMMarkerProcessor(
@@ -28,11 +29,14 @@ class GFMMarkerProcessor(
     constructor(productionHolder: ProductionHolder, constraintsBase: CommonMarkdownConstraints) :
             this(productionHolder, constraintsBase, lazyContinuation = true)
 
+    private val htmlBlockProvider = HtmlBlockProvider()
     private val markerBlockProviders = listOf(GitHubAlertMarkerProvider(interruptsParagraph))
             .plus(super.getMarkerBlockProviders().map {
                 if (it is BlockQuoteProvider) BlockQuoteProvider(lazyContinuation) else it
             })
-            .plus(listOf(GitHubTableMarkerProvider(interruptsParagraph)))
+            .plus(GitHubTableMarkerProvider { pos, constraints ->
+                interruptsParagraph(pos, constraints) || htmlBlockProvider.startsHtmlBlock(pos, constraints)
+            })
 
     override fun getMarkerBlockProviders(): List<MarkerBlockProvider<StateInfo>> {
         return markerBlockProviders

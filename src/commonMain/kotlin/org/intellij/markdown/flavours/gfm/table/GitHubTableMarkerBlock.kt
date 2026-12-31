@@ -19,7 +19,7 @@ class GitHubTableMarkerBlock internal constructor(
     constraints: MarkdownConstraints,
     private val productionHolder: ProductionHolder,
     private val tableColumnsNumber: Int,
-    private val interruptsParagraph: (LookaheadText.Position, MarkdownConstraints) -> Boolean
+    private val startsNewBlock: (LookaheadText.Position, MarkdownConstraints) -> Boolean
 ) : MarkerBlockImpl(constraints, productionHolder.mark()) {
     constructor(pos: LookaheadText.Position, constraints: MarkdownConstraints,
                 productionHolder: ProductionHolder, tableColumnsNumber: Int)
@@ -111,13 +111,15 @@ class GitHubTableMarkerBlock internal constructor(
 
     private fun isSingleCellRow(pos: LookaheadText.Position, lineConstraints: MarkdownConstraints): Boolean {
         val line = pos.currentLine
-        val offset = GitHubTableMarkerProvider.passWhiteSpaces(line, lineConstraints.getCharsEaten(line))
+        val prefixLength = lineConstraints.getCharsEaten(line)
+        val offset = GitHubTableMarkerProvider.passWhiteSpaces(line, prefixLength)
         if (offset == line.length) return false
         if (constraints.applyToNextLineAndAddModifiers(pos).types.size > lineConstraints.types.size) return false
 
         val content = pos.nextPosition(1 + offset) ?: return false
+        val lineStart = pos.nextPosition(1 + prefixLength) ?: return false
         return !MarkdownParserUtil.hasCodeBlockIndent(content, lineConstraints)
-                && !interruptsParagraph(content, lineConstraints)
+                && !startsNewBlock(lineStart, lineConstraints)
     }
 
     companion object {

@@ -66,6 +66,14 @@ class StreamingMarkdownConsistencyTest {
     }
 
     @Test
+    fun htmlTagAfterTableArrivesInChunks() {
+        val text = "| a | b |\n| - | - |\n| 1 | 2 |\n<br>\n\nafter"
+        for (chunkSize in 1..text.length) {
+            assertStreamingMatchesFullParse(text = text, chunkSizes = listOf(chunkSize))
+        }
+    }
+
+    @Test
     fun tableRowWithoutPipeArrivesInChunks() {
         val text = "| a | b |\n| - | - |\n| 1 | 2 |\nbar\n3 | 4\n\nafter"
         for (chunkSize in 1..text.length) {

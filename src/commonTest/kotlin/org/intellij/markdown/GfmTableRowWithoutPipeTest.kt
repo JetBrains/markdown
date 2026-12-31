@@ -6,6 +6,7 @@ import kotlin.test.Test
 class GfmTableRowWithoutPipeTest : SpecTest(GFMFlavourDescriptor()) {
     private val header = "| a | b |\n| - | - |\n"
     private val table = header + "| 1 | 2 |\n"
+    private val quotedTable = "> | a | b |\n> | - | - |\n> | 1 | 2 |\n"
     private val start = "<table><thead><tr><th>a</th><th>b</th></tr></thead><tbody>"
     private val firstRow = "<tr><td>1</td><td>2</td></tr>"
     private val end = "</tbody></table>"
@@ -48,6 +49,31 @@ class GfmTableRowWithoutPipeTest : SpecTest(GFMFlavourDescriptor()) {
         doTest(table + "-\n", html + "<ul><li></li></ul>")
         doTest(table + "    x\n", html + "<pre><code>x\n</code></pre>")
         doTest(table + "\tx\n", html + "<pre><code>x\n</code></pre>")
+    }
+
+    @Test
+    fun testIndentedBlock() {
+        val html = start + firstRow + end
+        val code = "<pre><code>x\n</code></pre>"
+        for (indent in listOf(" ", "  ", "   ")) {
+            doTest(table + "$indent~~~\nx\n$indent~~~\n", html + code)
+            doTest(table + "$indent***\n", html + "<hr />")
+            doTest(table + "$indent# h\n", html + "<h1>h</h1>")
+            doTest(table + "$indent> q\n", html + "<blockquote><p>q</p></blockquote>")
+            doTest(table + "$indent</details>\n", html + "$indent</details>")
+            doTest(table + "$indent<!-- c -->\n", html + "$indent<!-- c -->")
+        }
+        doTest(quotedTable + ">   ~~~\n> x\n>   ~~~\n", "<blockquote>" + html + code + "</blockquote>")
+    }
+
+    @Test
+    fun testSingleHtmlTag() {
+        val html = start + firstRow + end
+        for (tag in listOf("<br>", "  <br>", "</span>", "<img src=\"x.png\">")) {
+            doTest(table + "$tag\n", html + tag)
+        }
+        doTest(header + "<br> text\n", start + row("<br> text") + end)
+        doTest(quotedTable + "> <br>\n", "<blockquote>" + html + "<br></blockquote>")
     }
 
     @Test
