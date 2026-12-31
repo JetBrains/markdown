@@ -5,13 +5,31 @@ import org.intellij.markdown.flavours.gfm.GFMFlavourDescriptor
 import kotlin.test.Test
 
 /**
- * A link title in parentheses may contain `(` or `)` only if it is backslash-escaped.
+ * Tests for titles in inline links and link reference definitions.
  */
 class LinkTitleTest {
     private fun doTest(markdown: String, html: String) {
         object : SpecTest(CommonMarkFlavourDescriptor()) {}.doTest(markdown, html)
         object : SpecTest(GFMFlavourDescriptor()) {}.doTest(markdown, html)
     }
+
+    @Test
+    fun testInlineLinkTitleWithoutSeparator() = doTest(
+        markdown = "[link](<a/b>\"title\")\n",
+        html = "<p>[link](&lt;a/b&gt;&quot;title&quot;)</p>\n"
+    )
+
+    @Test
+    fun testImageTitleWithoutSeparator() = doTest(
+        markdown = "![img](<a/b>(title))\n",
+        html = "<p>![img](&lt;a/b&gt;(title))</p>\n"
+    )
+
+    @Test
+    fun testInlineLinkTitleOnNextLine() = doTest(
+        markdown = "[link](<a/b>\n\"title\")\n",
+        html = "<p><a href=\"a/b\" title=\"title\">link</a></p>\n"
+    )
 
     @Test
     fun testInlineLinkTitleWithOpeningParenthesis() = doTest(
