@@ -48,9 +48,9 @@ class HtmlBlockProvider : MarkerBlockProvider<MarkerProcessor.StateInfo> {
     companion object {
         val TAG_NAMES =
                 "address, article, aside, base, basefont, blockquote, body, caption, center, col, colgroup, dd, details, " +
-                        "dialog, dir, div, dl, dt, fieldset, figcaption, figure, footer, form, frame, frameset, h1, " +
-                        "head, header, hr, html, legend, li, link, main, menu, menuitem, meta, nav, noframes, ol, " +
-                        "optgroup, option, p, param, pre, section, source, title, summary, table, tbody, td, tfoot, " +
+                        "dialog, dir, div, dl, dt, fieldset, figcaption, figure, footer, form, frame, frameset, h1, h2, " +
+                        "h3, h4, h5, h6, head, header, hr, html, iframe, legend, li, link, main, menu, menuitem, meta, nav, " +
+                        "noframes, ol, optgroup, option, p, param, pre, section, source, title, summary, table, tbody, td, tfoot, " +
                         "th, thead, title, tr, track, ul"
 
         val TAG_NAME = "[a-zA-Z][a-zA-Z0-9-]*"
